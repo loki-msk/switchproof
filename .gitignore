@@ -1,0 +1,27 @@
+# Dependencies and build output
+node_modules/
+dist/
+obj/
+bin/
+*.user
+
+# Local secrets and environment files (never commit keys)
+.env
+.env.*
+!.env.example
+*.pem
+*.pfx
+
+# Local logs, screenshots and test artefacts
+logs/
+artefacts/
+artifacts/
+*.log
+*.jsonl
+
+# Editors and OS files
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
