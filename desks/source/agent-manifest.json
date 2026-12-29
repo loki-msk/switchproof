@@ -1,0 +1,77 @@
+{
+  "brand": "SourceSuite (demo platform)",
+  "networks": [
+    {
+      "name": "sourcesuite-source",
+      "front_man": "sourcesuite_source_agent",
+      "hocon": "./sourcesuite-source.network.json",
+      "description": "Read the SourceSuite demo source: five synthetic batches for SwitchProof domain packs, their collections and counts, and export one batch on request.",
+      "tags": [
+        "agentified-website",
+        "synthetic-demo",
+        "data-source"
+      ],
+      "sample_queries": [
+        "What batches can SourceSuite export?",
+        "Export batch SUP-001 from SourceSuite.",
+        "Describe the SourceSuite source schema and record counts."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Read-only demo source desk: it calls no partner sites."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "sourcesuite-source",
+    "front_man": "sourcesuite_source_agent",
+    "available": false,
+    "reason": "Static demo bundle; no public MCP facade."
+  },
+  "theme": {
+    "primary": "#334155"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "sourcesuite-source",
+        "front_man": "sourcesuite_source_agent",
+        "aliases": [
+          "sourcesuite-source",
+          "sourcesuite_source_agent"
+        ],
+        "url": "sourcesuite-source"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "describe_source",
+      "export_batch"
+    ]
+  }
+}

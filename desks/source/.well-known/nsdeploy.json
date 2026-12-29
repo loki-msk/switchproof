@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "sourcesuite-source",
+      "front_man": "sourcesuite_source_agent",
+      "aliases": [
+        "sourcesuite-source",
+        "sourcesuite_source_agent"
+      ],
+      "url": "sourcesuite-source"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

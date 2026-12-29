@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SourceSuite — demo source platform</title>
+    <style>
+      :root { color-scheme: light; }
+      body { margin: 0; font: 16px/1.55 system-ui, sans-serif; color: #0f172a; background: #f8fafc; }
+      main { max-width: 860px; margin: 0 auto; padding: 40px 20px 64px; }
+      .banner { background: #fef3c7; border: 1px solid #f59e0b; border-radius: 8px; padding: 10px 14px; margin-bottom: 24px; }
+      .tag { display: inline-block; background: #e2e8f0; color: #334155; border-radius: 999px; padding: 2px 10px; font-size: 13px; font-weight: 600; }
+      h1 { margin: 8px 0 4px; font-size: 32px; }
+      code { background: #e2e8f0; padding: 1px 5px; border-radius: 4px; }
+      table { border-collapse: collapse; width: 100%; margin-top: 12px; background: #fff; }
+      th, td { border: 1px solid #cbd5e1; text-align: left; padding: 8px 10px; font-size: 14px; vertical-align: top; }
+      th { background: #f1f5f9; }
+      a { color: #1d4ed8; }
+      .muted { color: #475569; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="banner"><strong>Demo platform — synthetic data.</strong> SourceSuite is a fictional, read-only source platform created for the SwitchProof demo. There are no real customers, tickets, deals, invoices, projects or orders here.</p>
+      <span class="tag">Source desk — read-only</span>
+      <h1>SourceSuite</h1>
+      <p>
+        This origin owns the synthetic source batches. It publishes an agent network and two
+        shared read actions for the SwitchProof migration console. It never accepts writes and
+        never receives visitor AI keys.
+      </p>
+
+      <h2>Public agent files</h2>
+      <ul>
+        <li>Manifest: <a href="agent-manifest.json"><code>agent-manifest.json</code></a></li>
+        <li>Network: <a href="source.network.json"><code>source.network.json</code></a> (name <code>sourcesuite-source</code>)</li>
+        <li>Action bridge: <a href="bridge/action-bridge.html"><code>bridge/action-bridge.html</code></a></li>
+      </ul>
+
+      <h2>Actions shared with SwitchProof</h2>
+      <table>
+        <thead><tr><th>Action</th><th>Effect</th><th>Returns</th></tr></thead>
+        <tbody>
+          <tr><td><code>describe_source</code></td><td>read</td><td>The five synthetic batch ids, collections, record counts and read-only capability.</td></tr>
+          <tr><td><code>export_batch</code></td><td>read</td><td>One synthetic batch by id, such as <code>SUP-001</code> or <code>CRM-001</code>.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Batches on this desk</h2>
+      <div id="batches" class="muted">Loading synthetic batch list…</div>
+      <noscript>Enable JavaScript to see the batch list. The bridge actions still work without this table.</noscript>
+    </main>
+    <script type="module">
+      import { listBatches, describeBatch } from "./shared/source-data.js";
+      const target = document.querySelector("#batches");
+      try {
+        const rows = listBatches().map((batch) => {
+          const described = describeBatch(batch.batchId);
+          const collections = Object.entries(described.collections)
+            .map(([name, info]) => `${info.count} ${name}`)
+            .join(", ");
+          return `<tr><td><code>${batch.batchId}</code></td><td>${batch.packId}</td><td>${collections}</td></tr>`;
+        });
+        target.innerHTML = `<table><thead><tr><th>Batch id</th><th>Pack</th><th>Synthetic records</th></tr></thead><tbody>${rows.join("")}</tbody></table>`;
+      } catch (error) {
+        target.textContent = `Could not load batches: ${error.message}`;
+      }
+    </script>
+  </body>
+</html>

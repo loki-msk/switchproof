@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "sourcesuite-source"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "sourcesuite-source",
+  "front_man": "sourcesuite_source_agent",
+  "available": false,
+  "reason": "Static demo bundle; no public MCP facade."
+}
