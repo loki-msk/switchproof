@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "targetsuite-target",
+  "front_man": "targetsuite_target_agent",
+  "available": false,
+  "reason": "Static demo bundle; no public MCP facade."
+}

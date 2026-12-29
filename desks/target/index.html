@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TargetSuite — demo destination platform</title>
+    <style>
+      :root { color-scheme: light; }
+      body { margin: 0; font: 16px/1.55 system-ui, sans-serif; color: #0f172a; background: #f8fafc; }
+      main { max-width: 900px; margin: 0 auto; padding: 40px 20px 64px; }
+      .banner { background: #ccfbf1; border: 1px solid #14b8a6; border-radius: 8px; padding: 10px 14px; margin-bottom: 24px; }
+      .tag { display: inline-block; background: #ccfbf1; color: #115e59; border-radius: 999px; padding: 2px 10px; font-size: 13px; font-weight: 600; }
+      h1 { margin: 8px 0 4px; font-size: 32px; }
+      code { background: #e2e8f0; padding: 1px 5px; border-radius: 4px; }
+      pre { background: #0f172a; color: #e2e8f0; padding: 12px 14px; border-radius: 8px; overflow: auto; font-size: 12.5px; }
+      table { border-collapse: collapse; width: 100%; margin-top: 12px; background: #fff; }
+      th, td { border: 1px solid #cbd5e1; text-align: left; padding: 8px 10px; font-size: 14px; vertical-align: top; }
+      th { background: #f1f5f9; }
+      a { color: #1d4ed8; }
+      .muted { color: #475569; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="banner"><strong>Demo platform — synthetic data.</strong> TargetSuite is a fictional destination platform created for the SwitchProof demo. There are no real customers, tickets, deals, invoices, projects or orders here.</p>
+      <span class="tag">Destination desk — own-window confirmation</span>
+      <h1>TargetSuite</h1>
+      <p>
+        This origin owns its import rules, staged batches and finalisation receipts. It publishes
+        an agent network and three shared actions for the SwitchProof migration console. Staging
+        and finalising happen only after the visitor confirms in TargetSuite's own popup window.
+      </p>
+
+      <h2>Public agent files</h2>
+      <ul>
+        <li>Manifest: <a href="agent-manifest.json"><code>agent-manifest.json</code></a></li>
+        <li>Network: <a href="targetsuite-target.network.json"><code>targetsuite-target.network.json</code></a> (name <code>targetsuite-target</code>)</li>
+        <li>Action bridge: <a href="bridge/action-bridge.html"><code>bridge/action-bridge.html</code></a></li>
+      </ul>
+
+      <h2>Actions shared with SwitchProof</h2>
+      <table>
+        <thead><tr><th>Action</th><th>Effect</th><th>Behaviour</th></tr></thead>
+        <tbody>
+          <tr><td><code>get_import_rules</code></td><td>read</td><td>Target collections, required fields, allowed values, references, uniqueness and custom checks for one pack.</td></tr>
+          <tr><td><code>stage_import</code></td><td>write</td><td>Validates the mapped batch, opens TargetSuite's confirmation window, then stores it in this origin's storage. Idempotent by <code>idempotencyKey</code>. Not live.</td></tr>
+          <tr><td><code>finalise_import</code></td><td>irreversible</td><td>Refused without a passing verification receipt for the staged batch; opens TargetSuite's own confirmation window; idempotent per batch.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Demo import state on this origin</h2>
+      <p class="muted">Kept in this origin's browser storage only. Staging shows here before finalisation; finalising adds the receipt.</p>
+      <pre id="state">Loading demo state…</pre>
+
+      <h2>Supported domain packs</h2>
+      <div id="packs" class="muted">Loading packs…</div>
+    </main>
+    <script type="module">
+      import { PACKS } from "./shared/packs.js";
+      const stateNode = document.querySelector("#state");
+      try {
+        const raw = localStorage.getItem("targetsuite.state.v1");
+        const state = raw ? JSON.parse(raw) : { staged: null, finalised: null, history: [] };
+        const summary = {
+          staged: state.staged
+            ? {
+                packId: state.staged.packId,
+                batchId: state.staged.batchId,
+                mappingVersion: state.staged.mappingVersion,
+                stagedCount: state.staged.stagedCount,
+                stagedDigest: state.staged.stagedDigest,
+                idempotencyKey: state.staged.idempotencyKey,
+              }
+            : null,
+          finalised: state.finalised,
+          historyEvents: (state.history || []).map((h) => ({
+            event: h.event,
+            packId: h.packId,
+            batchId: h.batchId,
+            mappingVersion: h.mappingVersion,
+          })),
+        };
+        stateNode.textContent = JSON.stringify(summary, null, 2);
+      } catch (error) {
+        stateNode.textContent = `Could not read demo state: ${error.message}`;
+      }
+      const packsNode = document.querySelector("#packs");
+      const rows = PACKS.map((pack) => {
+        const collections = Object.values(pack.rules.collections)
+          .map((collection) => `${collection.label} (${Object.keys(collection.fields).length} fields)`)
+          .join(", ");
+        return `<tr><td><code>${pack.id}</code></td><td>${pack.name}</td><td>${collections}</td></tr>`;
+      });
+      packsNode.innerHTML = `<table><thead><tr><th>Pack id</th><th>Name</th><th>Target collections</th></tr></thead><tbody>${rows.join("")}</tbody></table>`;
+    </script>
+  </body>
+</html>

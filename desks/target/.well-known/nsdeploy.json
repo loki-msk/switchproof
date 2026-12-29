@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "targetsuite-target",
+      "front_man": "targetsuite_target_agent",
+      "aliases": [
+        "targetsuite-target",
+        "targetsuite_target_agent"
+      ],
+      "url": "targetsuite-target"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
