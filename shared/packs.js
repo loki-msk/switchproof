@@ -91,10 +91,9 @@ export const PACKS = [
           const hasBytes = typeof att.content === "string" && att.content.length > 0;
           const digest = hasBytes ? await sha256Hex(att.content) : "";
           const size = hasBytes ? utf8Bytes(att.content).length : 0;
-          target.attachmentFileName = att.fileName ?? "attachment";
-          target.attachmentSha256 = digest;
-          target.attachmentSize = size;
           if (att.available !== true || !hasBytes) {
+            // No attachment fields are copied: a reference without stored bytes must not
+            // look like a complete attachment to the destination.
             issues.push({
               code: "MISSING_ATTACHMENT",
               collection: "tickets",
@@ -102,14 +101,19 @@ export const PACKS = [
               field: "attachment",
               message: `${ticket.id} references ${att.fileName ?? "an attachment"}, but the file content is missing from the source export. Restore the file or exclude the ticket with a recorded reason.`,
             });
-          } else if (att.sha256 !== digest || att.size !== size) {
-            issues.push({
-              code: "ATTACHMENT_MISMATCH",
-              collection: "tickets",
-              recordId: ticket.id,
-              field: "attachment",
-              message: `The source checksum or size for ${att.fileName} does not match its exported content.`,
-            });
+          } else {
+            target.attachmentFileName = att.fileName ?? "attachment";
+            target.attachmentSha256 = digest;
+            target.attachmentSize = size;
+            if (att.sha256 !== digest || att.size !== size) {
+              issues.push({
+                code: "ATTACHMENT_MISMATCH",
+                collection: "tickets",
+                recordId: ticket.id,
+                field: "attachment",
+                message: `The source checksum or size for ${att.fileName} does not match its exported content.`,
+              });
+            }
           }
         }
         tickets.push(target);
@@ -249,7 +253,7 @@ export const PACKS = [
       label: "Invoice status",
       help: "Pick the destination status for each source status that has no exact match.",
     },
-    cascade: [{ parent: "invoices", child: "invoiceLines", foreignKey: "invoiceId" }],
+    cascade: [{ parent: "invoices", child: "invoiceLines", foreignKey: "invoiceRef" }],
     rules: {
       desk: "TargetSuite Billing (demo)",
       rulesVersion: "targetsuite-billing/1",
@@ -288,6 +292,7 @@ export const PACKS = [
             taxTotal: number({ required: true, min: 0 }),
             total: number({ required: true, min: 0 }),
           },
+          checks: ["invoiceTotals"],
         },
         invoiceLines: {
           label: "Invoice lines",
@@ -303,7 +308,6 @@ export const PACKS = [
           },
         },
       },
-      checks: ["invoiceTotals"],
     },
     async transform(batch, mapping) {
       const { customers, taxCodes, invoices, invoiceLines } = batch.collections;
@@ -463,7 +467,7 @@ export const PACKS = [
       label: "Order status",
       help: "Pick the destination status for each source status that has no exact match.",
     },
-    cascade: [{ parent: "orders", child: "orderLines", foreignKey: "orderId" }],
+    cascade: [{ parent: "orders", child: "orderLines", foreignKey: "orderRef" }],
     rules: {
       desk: "TargetSuite Commerce (demo)",
       rulesVersion: "targetsuite-commerce/1",
@@ -511,6 +515,7 @@ export const PACKS = [
             currency: string({ required: true, enum: ["USD", "EUR", "GBP", "INR"] }),
             total: number({ required: true, min: 0 }),
           },
+          checks: ["orderTotals"],
         },
         orderLines: {
           label: "Order lines",
@@ -525,7 +530,6 @@ export const PACKS = [
           },
         },
       },
-      checks: ["orderTotals"],
     },
     async transform(batch, mapping) {
       const { categories, products, variants, orders, orderLines } = batch.collections;
