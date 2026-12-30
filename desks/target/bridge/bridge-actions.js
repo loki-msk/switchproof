@@ -3,9 +3,84 @@
 // The bridge loads this module in a hidden frame (reads) or in TargetSuite's own popup
 // window (writes), always on TargetSuite's origin.
 
-import { PACK_IDS } from "../shared/packs.js";
+import { PACK_IDS, PACKS } from "../shared/packs.js";
 import { TargetStore } from "./target-store.js";
 import { ConfirmWindow } from "./target-writes.js";
+
+// Top-level stage arguments that are not target collections.
+const STAGE_META_KEYS = new Set(["packId", "batchId", "mappingVersion", "idempotencyKey"]);
+
+/**
+ * Turn one published field rule into the strict JSON Schema subset the action
+ * runtime accepts. The runtime allows only listed keywords, so rule-only keys
+ * (ref, unique, pattern, notBefore) stay with TargetStore's own validator,
+ * which returns named rule issues. Dates are plain strings here for the same
+ * reason: TargetStore explains a bad date better than "Invalid arguments".
+ */
+function fieldSchema(def) {
+  const schema = { type: def.type };
+  if (def.type === "string") {
+    if (Number.isFinite(def.minLength)) schema.minLength = def.minLength;
+    if (Number.isFinite(def.maxLength)) schema.maxLength = def.maxLength;
+    if (Array.isArray(def.enum)) schema.enum = [...def.enum];
+  } else if (def.type === "integer" || def.type === "number") {
+    if (Number.isFinite(def.min)) schema.minimum = def.min;
+    if (Number.isFinite(def.max)) schema.maximum = def.max;
+  } else if (def.type === "array") {
+    if (Number.isFinite(def.maxItems)) schema.maxItems = def.maxItems;
+    schema.items = fieldSchema(def.items ?? { type: "string" });
+  } else if (def.type !== "boolean") {
+    throw new Error(`Unsupported field type in pack rules: ${String(def.type)}`);
+  }
+  return schema;
+}
+
+/**
+ * Build one typed array property per target collection name across all packs.
+ * Record schemas are closed (additionalProperties false) because the runtime
+ * rejects unknown fields. Collections shared by two packs (customers) take the
+ * union of their fields and the wider bounds; TargetStore still checks the
+ * chosen pack's exact rules.
+ */
+function collectionProperties() {
+  const byCollection = new Map();
+  for (const pack of PACKS) {
+    for (const [collection, rules] of Object.entries(pack.rules.collections)) {
+      if (!byCollection.has(collection)) byCollection.set(collection, new Map());
+      const fields = byCollection.get(collection);
+      for (const [name, def] of Object.entries(rules.fields)) {
+        const existing = fields.get(name);
+        if (!existing) {
+          fields.set(name, { schema: fieldSchema(def), required: def.required === true });
+          continue;
+        }
+        existing.required = existing.required || def.required === true;
+        const schema = existing.schema;
+        if (Number.isFinite(def.minLength)) schema.minLength = Math.min(schema.minLength ?? Infinity, def.minLength);
+        if (Number.isFinite(def.maxLength)) schema.maxLength = Math.max(schema.maxLength ?? 0, def.maxLength);
+        if (Number.isFinite(def.min)) schema.minimum = Math.min(schema.minimum ?? Infinity, def.min);
+        if (Number.isFinite(def.max)) schema.maximum = Math.max(schema.maximum ?? -Infinity, def.max);
+        if (Number.isFinite(def.maxItems)) schema.maxItems = Math.max(schema.maxItems ?? 0, def.maxItems);
+      }
+    }
+  }
+  const properties = {};
+  for (const [collection, fields] of byCollection) {
+    const recordProperties = {};
+    const required = [];
+    for (const [name, entry] of fields) {
+      recordProperties[name] = entry.schema;
+      if (entry.required) required.push(name);
+    }
+    properties[collection] = {
+      type: "array",
+      maxItems: 1000,
+      description: `Mapped ${collection} records for the chosen pack (omit collections that belong to other packs).`,
+      items: { type: "object", additionalProperties: false, required, properties: recordProperties },
+    };
+  }
+  return properties;
+}
 
 class BridgeActions {
   // Exact origins allowed to call these actions. Writes are never shared with "*".
@@ -53,7 +128,7 @@ class BridgeActions {
     return {
       name: "stage_import",
       description:
-        "Stage a mapped batch on TargetSuite (demo). Opens TargetSuite's own window where the visitor confirms the staged counts before anything is stored; staged records are not live. TargetSuite validates the payload against the pack's rules and refuses invalid batches. Idempotent by idempotencyKey: repeating the same key with the same payload returns the existing receipt and creates no duplicate. Returns the pack id, batch id, mapping version, staged count, staged digest and whether it was an idempotent replay, or ok false with TargetSuite's reason.",
+        "Stage a mapped batch on TargetSuite (demo). Opens TargetSuite's own window where the visitor confirms the staged counts before anything is stored; staged records are not live. Pass the pack's mapped target collections as top-level arrays named exactly as get_import_rules publishes them (for example customers and tickets for the support pack); the target record fields are described in this schema. TargetSuite validates the payload against the pack's rules and refuses invalid batches. Idempotent by idempotencyKey: repeating the same key with the same payload returns the existing receipt and creates no duplicate. Returns the pack id, batch id, mapping version, staged count, staged digest and whether it was an idempotent replay, or ok false with TargetSuite's reason.",
       effect: "write",
       availability: "bridge",
       callerOrigins: BridgeActions.CALLERS,
@@ -61,7 +136,8 @@ class BridgeActions {
       inputSchema: {
         type: "object",
         additionalProperties: false,
-        required: ["packId", "batchId", "mappingVersion", "idempotencyKey", "collections"],
+        description: "Stage request: the four named fields plus the chosen pack's mapped target collections as top-level arrays.",
+        required: ["packId", "batchId", "mappingVersion", "idempotencyKey"],
         properties: {
           packId: { type: "string", enum: PACK_IDS, description: "Domain pack id." },
           batchId: { type: "string", minLength: 1, maxLength: 40, description: "Batch id from the source desk." },
@@ -77,14 +153,7 @@ class BridgeActions {
             maxLength: 120,
             description: "Stable key for this stage attempt, such as stage:SUP-001:v1. Reuse it when retrying an unknown outcome.",
           },
-          collections: {
-            type: "object",
-            description: "Mapped target collections keyed by collection name, as published by get_import_rules.",
-            additionalProperties: {
-              type: "array",
-              items: { type: "object", additionalProperties: true },
-            },
-          },
+          ...collectionProperties(),
         },
       },
       execute: BridgeActions.stageImport,
@@ -158,7 +227,22 @@ class BridgeActions {
     }
   }
 
-  static async stageImport(args, context) {
+  static async stageImport(rawArgs, context) {
+    if (!rawArgs || typeof rawArgs !== "object" || Array.isArray(rawArgs)) {
+      return { ok: false, reason: "A stage request is required.", issues: [] };
+    }
+    // Collections arrive as top-level arrays; everything else is stage metadata.
+    const collections = {};
+    for (const [key, value] of Object.entries(rawArgs)) {
+      if (!STAGE_META_KEYS.has(key)) collections[key] = value;
+    }
+    const args = {
+      packId: rawArgs.packId,
+      batchId: rawArgs.batchId,
+      mappingVersion: rawArgs.mappingVersion,
+      idempotencyKey: rawArgs.idempotencyKey,
+      collections,
+    };
     const problem = TargetStore.stageProblem(args);
     if (problem) return { ok: false, reason: problem.reason, issues: problem.issues || [] };
     const digest = await TargetStore.digestBatch(args);
@@ -171,8 +255,8 @@ class BridgeActions {
     }
 
     const pack = TargetStore.getRules(args.packId);
-    const total = TargetStore.countRecords(args.collections);
-    const countsLine = Object.entries(args.collections)
+    const total = TargetStore.countRecords(collections);
+    const countsLine = Object.entries(collections)
       .map(([name, records]) => `${records.length} ${name}`)
       .join(", ");
     const choice = await ConfirmWindow.show({
@@ -213,7 +297,7 @@ class BridgeActions {
       batchId: args.batchId,
       mappingVersion: args.mappingVersion,
       idempotencyKey: args.idempotencyKey,
-      collections: args.collections,
+      collections,
       stagedCount: total,
       stagedDigest: digest,
       stagedAt: new Date().toISOString(),

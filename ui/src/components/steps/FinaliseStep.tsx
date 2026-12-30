@@ -1,0 +1,233 @@
+import type { PackDefinition, SessionState, ValidationResult, VerificationResult } from "../../types";
+import { AlertIcon, CheckIcon, CopyIcon, DownloadIcon, LockIcon, RefreshIcon, SpinnerIcon } from "../Icons";
+import { StepCard } from "../StepCard";
+
+interface FinaliseStepProps {
+  pack: PackDefinition;
+  session: SessionState;
+  validation: ValidationResult | null;
+  verification: VerificationResult | null;
+  stagedCurrent: boolean;
+  approved: boolean;
+  busy: string | null;
+  copied: boolean;
+  onFinalise: () => void;
+  onDownloadReport: () => void;
+  onCopyDigest: () => void;
+  onReset: () => void;
+}
+
+export function FinaliseStep({
+  pack,
+  session,
+  validation,
+  verification,
+  stagedCurrent,
+  approved,
+  busy,
+  copied,
+  onFinalise,
+  onDownloadReport,
+  onCopyDigest,
+  onReset,
+}: FinaliseStepProps) {
+  const finalised = session.finalised;
+  const finalisedCurrent = Boolean(
+    finalised?.ok &&
+      validation &&
+      finalised.packId === pack.id &&
+      finalised.stagedDigest === validation.plan.stagedDigest,
+  );
+  const canFinalise = Boolean(
+    stagedCurrent && verification?.ok && approved && validation?.verified && busy === null && !finalisedCurrent,
+  );
+  const isFinalising = busy === "finalise";
+  const status = finalisedCurrent ? "done" : canFinalise ? "active" : "locked";
+  const badge = finalisedCurrent
+    ? "Finalised"
+    : canFinalise
+      ? "Ready to finalise"
+      : "Locked";
+
+  return (
+    <StepCard
+      id="step-finalise"
+      number={6}
+      title="Finalise and take the proof"
+      subtitle="Make the verified batch live, then download the receipt bundle."
+      status={status}
+      badge={badge}
+    >
+      {finalisedCurrent && finalised && validation ? (
+        <div className="finalised-wrap">
+          <div className="finalised-banner">
+            <span className="finalised-check">
+              <CheckIcon size={24} />
+            </span>
+            <div>
+              <p className="section-kicker">Migration complete · synthetic demo</p>
+              <h4>
+                {finalised.finalisedCount} {pack.name.toLowerCase()} records are live on TargetSuite
+                (demo)
+              </h4>
+              <p>
+                {finalised.message}
+                {finalised.idempotentReplay ? " This was an idempotent replay of an earlier finalisation." : ""}
+              </p>
+            </div>
+          </div>
+
+          <div className="proof-report">
+            <div className="proof-report-head">
+              <div>
+                <h4>Proof report</h4>
+                <p>
+                  Pack <strong>{pack.name}</strong> · batch <code>{pack.batchId}</code> · mapping v
+                  {finalised.mappingVersion}
+                </p>
+              </div>
+              <div className="proof-report-actions">
+                <button type="button" className="btn primary small" data-testid="download-report" onClick={onDownloadReport}>
+                  <DownloadIcon size={15} /> Download JSON
+                </button>
+                <button type="button" className="btn secondary small" onClick={onCopyDigest}>
+                  {copied ? <CheckIcon size={15} /> : <CopyIcon size={15} />}
+                  {copied ? "Digest copied" : "Copy digest"}
+                </button>
+              </div>
+            </div>
+
+            <dl className="receipt-facts proof-facts">
+              <div>
+                <dt>Records finalised</dt>
+                <dd>{finalised.finalisedCount}</dd>
+              </div>
+              <div>
+                <dt>Records verified</dt>
+                <dd>
+                  {validation.counts.verified} of {validation.counts.total} included
+                </dd>
+              </div>
+              <div>
+                <dt>Excluded with reasons</dt>
+                <dd>{validation.excluded.length}</dd>
+              </div>
+              <div>
+                <dt>Open exceptions</dt>
+                <dd>{validation.exceptions.length}</dd>
+              </div>
+              <div>
+                <dt>Staged digest</dt>
+                <dd>
+                  <code className="digest">{finalised.stagedDigest}</code>
+                </dd>
+              </div>
+              <div>
+                <dt>Finalisation receipt</dt>
+                <dd>
+                  <code className="digest">{finalised.finalisationReceipt}</code>
+                </dd>
+              </div>
+            </dl>
+
+            <div className="proof-report-grid">
+              <div>
+                <h5>Decisions recorded</h5>
+                <ul className="proof-list">
+                  <li>
+                    <strong>Mapping v{finalised.mappingVersion}:</strong>{" "}
+                    {Object.entries(session.mapping ?? {})
+                      .map(([from, to]) => `${from} → ${to ?? "(unmapped)"}`)
+                      .join(" · ")}
+                  </li>
+                  {validation.excluded.length === 0 ? (
+                    <li>No records excluded.</li>
+                  ) : (
+                    validation.excluded.map((entry) => (
+                      <li key={entry.key}>
+                        <strong>{entry.key}</strong>
+                        {entry.cascaded ? " (cascade)" : ""}: {entry.reason}
+                      </li>
+                    ))
+                  )}
+                </ul>
+              </div>
+              <div>
+                <h5>What this proof means</h5>
+                <p className="fine-print">
+                  TargetSuite returned its own staging and finalisation receipts for this batch.
+                  SwitchProof checked the staged digest, counts and rule validation before
+                  finalising. This JSON report is assembled in your browser from those receipts;
+                  it is a consistency record for the synthetic demo, not a third-party audit or a
+                  server signature.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="finalised-actions">
+            <button type="button" className="btn ghost small" data-testid="reset-pack" onClick={onReset}>
+              <RefreshIcon size={15} /> Start a new run for this pack
+            </button>
+            <span className="fine-print">
+              Starts this pack from an empty console. Consent stays as you set it. TargetSuite keeps
+              its demo state until the next stage replaces it.
+            </span>
+          </div>
+        </div>
+      ) : (
+        <>
+          {!canFinalise && !session.finaliseError && !session.finaliseUnknown ? (
+            <p className="locked-note">
+              <LockIcon size={15} /> Finalisation unlocks after a current staged batch, a passing
+              verification receipt and your approval in step 5.
+            </p>
+          ) : null}
+
+          {session.finaliseError ? (
+            <div className="callout error" role="alert">
+              <AlertIcon size={18} />
+              <div>
+                <strong>TargetSuite did not finalise this batch.</strong>
+                <p>{session.finaliseError}</p>
+              </div>
+            </div>
+          ) : null}
+
+          {session.finaliseUnknown ? (
+            <div className="callout warn" role="alert">
+              <AlertIcon size={18} />
+              <div>
+                <strong>The finalisation outcome is unknown.</strong>
+                <p>
+                  TargetSuite may already have made this batch live. Retrying is safe: finalisation
+                  is idempotent for the same batch, mapping version and digest, so TargetSuite
+                  returns the same receipt and does not duplicate anything.
+                </p>
+              </div>
+            </div>
+          ) : null}
+
+          <div className="stage-actions">
+            <button
+              type="button"
+              className="btn primary large"
+              data-testid="finalise-button"
+              disabled={!canFinalise}
+              onClick={onFinalise}
+            >
+              {isFinalising ? <SpinnerIcon size={17} /> : <CheckIcon size={17} />}
+              {isFinalising
+                ? "Waiting for TargetSuite confirmation…"
+                : `Finalise ${validation?.counts.total ?? 0} records on TargetSuite`}
+            </button>
+            <span className="stage-actions-note">
+              A second popup opens on TargetSuite&rsquo;s origin. Finalising makes the synthetic
+              records live there and cannot be undone from the demo.
+            </span>
+          </div>
+        </>
+      )}
+    </StepCard>
+  );
+}
