@@ -1,5 +1,21 @@
-import type { PackDefinition, SessionState, ValidationResult, VerificationResult } from "../../types";
-import { AlertIcon, CheckIcon, CopyIcon, DownloadIcon, LockIcon, RefreshIcon, SpinnerIcon } from "../Icons";
+import type {
+  NotaryConfig,
+  PackDefinition,
+  SessionState,
+  ValidationResult,
+  VerificationResult,
+} from "../../types";
+import { shortDigest } from "../../lib/shared";
+import {
+  AlertIcon,
+  CheckIcon,
+  CopyIcon,
+  DownloadIcon,
+  LockIcon,
+  RefreshIcon,
+  ShieldCheckIcon,
+  SpinnerIcon,
+} from "../Icons";
 import { StepCard } from "../StepCard";
 
 interface FinaliseStepProps {
@@ -11,7 +27,9 @@ interface FinaliseStepProps {
   approved: boolean;
   busy: string | null;
   copied: boolean;
+  notary: NotaryConfig;
   onFinalise: () => void;
+  onNotarise: () => void;
   onDownloadReport: () => void;
   onCopyDigest: () => void;
   onReset: () => void;
@@ -26,12 +44,19 @@ export function FinaliseStep({
   approved,
   busy,
   copied,
+  notary,
   onFinalise,
+  onNotarise,
   onDownloadReport,
   onCopyDigest,
   onReset,
 }: FinaliseStepProps) {
   const finalised = session.finalised;
+  const notarisation = session.notarisation;
+  const attestation = notarisation?.ok && notarisation.verified ? notarisation.attestation : undefined;
+  const publicKey = notarisation?.ok && notarisation.verified ? notarisation.publicKey : undefined;
+  const notarised = Boolean(attestation && publicKey);
+  const notarising = busy === "notarise";
   const finalisedCurrent = Boolean(
     finalised?.ok &&
       validation &&
@@ -128,6 +153,12 @@ export function FinaliseStep({
                   <code className="digest">{finalised.finalisationReceipt}</code>
                 </dd>
               </div>
+              <div>
+                <dt>Notary attestation</dt>
+                <dd data-testid="notary-fact">
+                  {notarised && attestation ? `Signed · ${attestation.issuedAt}` : "Not attached"}
+                </dd>
+              </div>
             </dl>
 
             <div className="proof-report-grid">
@@ -157,12 +188,103 @@ export function FinaliseStep({
                 <p className="fine-print">
                   TargetSuite returned its own staging and finalisation receipts for this batch.
                   SwitchProof checked the staged digest, counts and rule validation before
-                  finalising. This JSON report is assembled in your browser from those receipts;
-                  it is a consistency record for the synthetic demo, not a third-party audit or a
-                  server signature.
+                  finalising. This JSON report is assembled in your browser from those receipts.{" "}
+                  {notarised
+                    ? "The optional SwitchProof notary signed the finalisation metadata in the notarisation section; that signature records that the notary saw these receipt values at a stated time. It is not a third-party audit or a compliance certificate, and the notary did not inspect either platform's records."
+                    : "It is a consistency record for the synthetic demo, not a third-party audit or a server signature."}
                 </p>
               </div>
             </div>
+          </div>
+
+          <div className={`notary-panel${notarised ? " is-notarised" : ""}`} data-testid="notary-panel">
+            <div className="notary-panel-head">
+              <div>
+                <p className="section-kicker">Optional attestation</p>
+                <h4>{notarised ? "Receipt metadata is notarised" : "Add a signed notary attestation"}</h4>
+              </div>
+              <span className={`pill ${notarised ? "success" : notarisation ? "warn" : "neutral"}`} data-testid="notary-status">
+                {notarised ? "Notarised" : notarisation ? "Not notarised" : "Not attached"}
+              </span>
+            </div>
+
+            {notarised && attestation && publicKey ? (
+              <>
+                <dl className="receipt-facts notary-facts">
+                  <div>
+                    <dt>Notary key</dt>
+                    <dd>
+                      <code className="digest">{attestation.keyId}</code>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Attested at</dt>
+                    <dd>{attestation.issuedAt}</dd>
+                  </div>
+                  <div>
+                    <dt>Statement digest</dt>
+                    <dd>
+                      <code className="digest">{attestation.statementDigest}</code>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Signature (ES256)</dt>
+                    <dd>
+                      <code className="digest">{shortDigest(attestation.signature, 32)}</code>
+                    </dd>
+                  </div>
+                </dl>
+                <p className="fine-print">
+                  This browser checked the notary&rsquo;s ECDSA P-256 signature against the public
+                  key and against the receipt values above before attaching it. The full
+                  attestation, public key and verification method are included in the downloaded
+                  proof report. Only metadata was sent: pack, batch, mapping version, both digests,
+                  record counts and this console origin.
+                </p>
+              </>
+            ) : (
+              <>
+                {notarisation && !notarisation.ok ? (
+                  <div className="callout warn" role="alert" data-testid="notary-error">
+                    <AlertIcon size={18} />
+                    <div>
+                      <strong>Notarisation did not complete.</strong>
+                      <p>{notarisation.reason || "The notary did not return a verified attestation."}</p>
+                      <p className="fine-print">
+                        Nothing about your proof report is lost: it is still a browser-verified
+                        consistency record, it simply has no notary signature attached.
+                      </p>
+                    </div>
+                  </div>
+                ) : null}
+                <p className="notary-copy">
+                  Optionally attach a timestamped, signed attestation over receipt metadata only.
+                  You will see exactly which fields are sent and confirm before this page contacts{" "}
+                  <code>{notary.origin}</code>. No record content is ever sent. The free-tier
+                  notary may take up to a minute to wake.
+                </p>
+                <div className="notary-actions">
+                  <button
+                    type="button"
+                    className="btn secondary small"
+                    data-testid="notarise-button"
+                    disabled={busy !== null}
+                    onClick={onNotarise}
+                  >
+                    {notarising ? <SpinnerIcon size={15} /> : <ShieldCheckIcon size={15} />}
+                    {notarising
+                      ? "Waiting for the notary (up to 90s)…"
+                      : notarisation
+                        ? "Try the notary again"
+                        : "Notarise proof (optional)"}
+                  </button>
+                  <span className="fine-print">
+                    Calls the optional .NET notary on <code>{notary.origin}</code>. Skipping this
+                    step still leaves a complete local proof report.
+                  </span>
+                </div>
+              </>
+            )}
           </div>
 
           <div className="finalised-actions">

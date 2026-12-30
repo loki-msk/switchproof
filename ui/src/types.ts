@@ -190,13 +190,50 @@ export interface FinalisedReceipt {
   message: string;
 }
 
+export interface NotaryStatement {
+  kind: "switchproof.finalisation";
+  packId: PackId;
+  batchId: string;
+  mappingVersion: number;
+  stagedDigest: string;
+  finalisationReceipt: string;
+  finalisedCount: number;
+  excludedCount: number;
+  consoleOrigin: string;
+}
+
+export interface NotaryAttestation {
+  version: number;
+  algorithm: string;
+  keyId: string;
+  issuedAt: string;
+  statement: NotaryStatement;
+  statementDigest: string;
+  signature: string;
+}
+
+export interface NotaryPublicKey {
+  keyId: string;
+  algorithm: string;
+  jwk: { kty: string; crv: string; x: string; y: string };
+  pem: string;
+}
+
 export interface Notarisation {
   ok: boolean;
   verified?: boolean;
-  attestation?: Record<string, unknown>;
+  attestation?: NotaryAttestation;
+  publicKey?: NotaryPublicKey;
   reason?: string;
   notaryUrl?: string;
   at: string;
+}
+
+export interface NotaryConfig {
+  base: string;
+  origin: string;
+  local: boolean;
+  label: string;
 }
 
 export interface SessionState {

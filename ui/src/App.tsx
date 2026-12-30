@@ -17,6 +17,7 @@ import {
   isCancellation,
   isUnknownOutcome,
 } from "./lib/bridge";
+import { NotaryError, buildNotaryStatement, notariseProof, requestNotaryConsent } from "./lib/notary";
 import { getPeers } from "./lib/peers";
 import {
   PACK_LIST,
@@ -674,6 +675,82 @@ export default function App() {
     }
   };
 
+  const handleNotarise = async () => {
+    if (busy || !session.finalised?.ok || !validation) return;
+    const finalised = session.finalised;
+    const statement = buildNotaryStatement({
+      packId: pack.id,
+      batchId: pack.batchId,
+      finalised,
+      excludedCount: validation.excluded.length,
+      consoleOrigin: window.location.origin,
+    });
+
+    // Consent is asked in the console before any contact with the notary origin.
+    const allowed = await requestNotaryConsent(peers.notary, statement);
+    if (!allowed) {
+      addLog({
+        desk: "SwitchProof notary",
+        origin: peers.notary.origin,
+        action: "POST /api/notarise",
+        effect: "attest",
+        outcome: "cancelled",
+        detail: "Notary consent declined. Nothing was sent.",
+      });
+      return;
+    }
+
+    setBusy("notarise");
+    try {
+      const notarisation = await notariseProof(peers.notary, statement);
+      const attestation = notarisation.attestation;
+      addLog({
+        desk: "SwitchProof notary",
+        origin: peers.notary.origin,
+        action: "POST /api/notarise",
+        effect: "attest",
+        outcome: "ok",
+        detail: `Attestation received and verified in this browser with key ${String(
+          attestation?.keyId ?? "",
+        ).slice(0, 16)}… Statement ${shortDigest(attestation?.statementDigest)}.`,
+      });
+      updateSession(pack.id, (current) =>
+        current.finalised?.finalisationReceipt === finalised.finalisationReceipt
+          ? { ...current, notarisation }
+          : current,
+      );
+    } catch (error) {
+      const reason =
+        error instanceof NotaryError
+          ? error.message
+          : "The notary request failed before a verified attestation could be attached.";
+      addLog({
+        desk: "SwitchProof notary",
+        origin: peers.notary.origin,
+        action: "POST /api/notarise",
+        effect: "attest",
+        outcome: "error",
+        detail: reason,
+      });
+      updateSession(pack.id, (current) =>
+        current.finalised?.finalisationReceipt === finalised.finalisationReceipt
+          ? {
+              ...current,
+              notarisation: {
+                ok: false,
+                verified: false,
+                reason,
+                notaryUrl: peers.notary.base,
+                at: new Date().toISOString(),
+              },
+            }
+          : current,
+      );
+    } finally {
+      setBusy(null);
+    }
+  };
+
   // ------------------------------------------------------------------ report and reset
 
   const handleReset = () => {
@@ -683,11 +760,15 @@ export default function App() {
   };
 
   const buildReport = () => {
+    const notarised = Boolean(
+      session.notarisation?.ok && session.notarisation.verified && session.notarisation.attestation,
+    );
     const report: Record<string, unknown> = {
       reportVersion: "switchproof-proof/1",
       generatedAt: new Date().toISOString(),
-      notice:
-        "Synthetic demo. Browser-local consistency record assembled in the SwitchProof console from receipts returned by the fictional SourceSuite and TargetSuite demo desks. Not a third-party audit, not a server signature, and not a compliance certificate.",
+      notice: notarised
+        ? "Synthetic demo. Browser-local consistency record assembled in the SwitchProof console from receipts returned by the fictional SourceSuite and TargetSuite demo desks. The optional SwitchProof notary signed only the finalisation metadata in the notarisation section; that signature records that the notary saw these receipt values at a stated time, not that it inspected either platform's records. Not a third-party audit or compliance certificate."
+        : "Synthetic demo. Browser-local consistency record assembled in the SwitchProof console from receipts returned by the fictional SourceSuite and TargetSuite demo desks. No notary signature is attached. Not a third-party audit, not a server signature, and not a compliance certificate.",
       pack: { id: pack.id, name: pack.name, batchId: pack.batchId },
       source: {
         desk: session.sourceInfo?.source.name ?? pack.source.name,
@@ -806,6 +887,7 @@ export default function App() {
                 session={session}
                 consent={consent}
                 peers={peers}
+                notary={peers.notary}
                 validation={validation}
                 validationPending={validationPending}
                 verification={verification}
@@ -822,6 +904,7 @@ export default function App() {
                 onStage={handleStage}
                 onApprove={handleApprove}
                 onFinalise={handleFinalise}
+                onNotarise={handleNotarise}
                 onDownloadReport={handleDownloadReport}
                 onCopyDigest={handleCopyDigest}
                 onReset={handleReset}
@@ -853,7 +936,7 @@ export default function App() {
         <HowItWorks />
         <AssistantSection />
       </main>
-      <Footer source={peers.source} target={peers.target} />
+      <Footer source={peers.source} target={peers.target} notary={peers.notary} />
     </div>
   );
 }

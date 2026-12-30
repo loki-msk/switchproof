@@ -3,7 +3,8 @@
 // Runs against local desk servers on 8091/8092 and the UI on 5173 (or UI_URL).
 // Opens a fresh browser profile and completes all five domain packs:
 // consent gate, reads, mapping, exclusions with reasons, own-window cancel paths,
-// staging, verification, approval, finalisation, proof report download and screenshots.
+// staging, verification, approval, finalisation, optional notarisation (consent cancel
+// and signed attestation), proof report download and screenshots.
 //
 // Usage:
 //   node tools/product-browser-test.mjs
@@ -11,10 +12,13 @@
 //   CHROME_PATH="C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" CDP_PORT=9346 ...
 
 import { spawn } from "node:child_process";
+import { webcrypto } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { canonicalJson, sha256Hex, utf8Bytes } from "../shared/canonical.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
@@ -26,13 +30,21 @@ const CHROME = process.env.CHROME_PATH || "C:\\Program Files\\Google\\Chrome\\Ap
 const DEBUG_PORT = Number(process.env.CDP_PORT || 9345);
 const UI_URL = process.env.UI_URL || "http://127.0.0.1:5173/";
 const TARGET_ORIGIN = process.env.TARGET_ORIGIN || "http://127.0.0.1:8092";
+const NOTARY_BASE = (() => {
+  const value = process.env.NOTARY_URL || "http://127.0.0.1:8093";
+  return value.endsWith("/") ? value : `${value}/`;
+})();
 const OUT_FILE = process.env.PRODUCT_RESULT || path.join(LOG_DIR, "product-browser-test.json");
 const LABEL = process.env.PRODUCT_LABEL || "local";
+// "up" expects the notary to sign; "down" points the console at an unreachable notary
+// and checks that finalisation, the local proof report and honest labelling still work.
+const NOTARY_MODE = process.env.PRODUCT_NOTARY_MODE || "up";
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const PACKS = [
   {
     id: "support",
+    batchId: "SUP-001",
     name: "Support desk",
     mappingIndex: 0,
     mappingSource: "Pending - Customer",
@@ -42,6 +54,7 @@ const PACKS = [
   },
   {
     id: "crm",
+    batchId: "CRM-001",
     name: "CRM",
     mappingIndex: 0,
     mappingSource: "Verbal Yes",
@@ -50,6 +63,7 @@ const PACKS = [
   },
   {
     id: "invoicing",
+    batchId: "INV-001",
     name: "Invoicing",
     mappingIndex: 0,
     mappingSource: "Awaiting payment",
@@ -58,6 +72,7 @@ const PACKS = [
   },
   {
     id: "projects",
+    batchId: "PRJ-001",
     name: "Projects & tasks",
     mappingIndex: 0,
     mappingSource: "Blocked - External",
@@ -66,6 +81,7 @@ const PACKS = [
   },
   {
     id: "ecommerce",
+    batchId: "ECM-001",
     name: "E-commerce catalog",
     mappingIndex: 0,
     mappingSource: "Part-paid",
@@ -234,8 +250,21 @@ const evidence = {
   popupObservations: [],
   screenshots: [],
   reports: [],
+  notaryRequests: [],
   consoleErrors: [],
 };
+
+const NOTARY_STATEMENT_KEYS = [
+  "batchId",
+  "consoleOrigin",
+  "excludedCount",
+  "finalisationReceipt",
+  "finalisedCount",
+  "kind",
+  "mappingVersion",
+  "packId",
+  "stagedDigest",
+];
 
 let failures = 0;
 
@@ -258,6 +287,54 @@ async function step(name, fn) {
 
 function checkStep(cond, message) {
   if (!cond) throw new Error(message || "Check failed");
+}
+
+function base64urlToBytes(value) {
+  if (typeof value !== "string" || !/^[A-Za-z0-9_-]+$/.test(value)) return null;
+  const padded = value.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (value.length % 4)) % 4);
+  return new Uint8Array(Buffer.from(padded, "base64"));
+}
+
+// Independent check in Node: the same canonical bytes and ES256 signature the browser
+// verified must also validate here, and tampering with the signed statement must fail.
+async function verifyAttestationInNode(attestation, publicKey) {
+  checkStep(attestation.version === 1 && attestation.algorithm === "ES256", "Unexpected attestation version or algorithm");
+  checkStep(attestation.keyId === publicKey.keyId, "Attestation key id does not match the published public key");
+  checkStep(publicKey.algorithm === "ES256" && publicKey.jwk?.kty === "EC" && publicKey.jwk?.crv === "P-256", "Unexpected public key shape");
+  checkStep((await sha256Hex(canonicalJson(attestation.statement))) === attestation.statementDigest, "Statement digest does not recompute");
+  const signature = base64urlToBytes(attestation.signature);
+  checkStep(signature?.length === 64, "Signature is not 64 raw bytes");
+  const key = await webcrypto.subtle.importKey(
+    "jwk",
+    { kty: publicKey.jwk.kty, crv: publicKey.jwk.crv, x: publicKey.jwk.x, y: publicKey.jwk.y },
+    { name: "ECDSA", namedCurve: "P-256" },
+    false,
+    ["verify"],
+  );
+  const signingBody = (value) =>
+    utf8Bytes(
+      canonicalJson({
+        version: value.version,
+        algorithm: value.algorithm,
+        keyId: value.keyId,
+        issuedAt: value.issuedAt,
+        statement: value.statement,
+        statementDigest: value.statementDigest,
+      }),
+    );
+  const valid = await webcrypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, signature, signingBody(attestation));
+  checkStep(valid, "Node WebCrypto rejected the notary signature");
+  const tampered = JSON.parse(JSON.stringify(attestation));
+  tampered.statement.finalisedCount += 1;
+  tampered.statementDigest = await sha256Hex(canonicalJson(tampered.statement));
+  const tamperedValid = await webcrypto.subtle.verify(
+    { name: "ECDSA", hash: "SHA-256" },
+    key,
+    signature,
+    signingBody(tampered),
+  );
+  checkStep(tamperedValid === false, "A tampered statement with a recomputed digest must not verify");
+  return { valid: true, tamperedRejected: true };
 }
 
 function cssString(value) {
@@ -640,6 +717,153 @@ async function runPack(pack, index) {
     return banner.replace(/\n/g, " | ").slice(0, 500);
   });
 
+  await step(`${pack.id}: cancel in notary consent dialog sends nothing`, async () => {
+    const before = evidence.notaryRequests.length;
+    await waitVisible('[data-testid="notarise-button"]');
+    await click('[data-testid="notarise-button"]');
+    await waitVisible('[data-testid="notary-consent-dialog"]');
+    const dialog = await evalValue(
+      main,
+      `(() => {
+        const d = document.querySelector('[data-testid="notary-consent-dialog"]');
+        return {
+          open: d?.open === true,
+          modal: d?.matches(":modal") === true,
+          focusedId: document.activeElement?.id || null,
+          text: d?.innerText || ""
+        };
+      })()`,
+    );
+    checkStep(dialog.open && dialog.modal, "Notary consent dialog should be an open modal dialog");
+    checkStep(dialog.focusedId === "sp-notary-title", `Focus should start on the notary dialog heading, not on send (got ${dialog.focusedId})`);
+    checkStep(
+      dialog.text.includes(pack.batchId),
+      `Notary dialog should name batch ${pack.batchId}: ${JSON.stringify(dialog.text.slice(0, 500))}`,
+    );
+    checkStep(dialog.text.includes("No record content"), "Notary dialog should say no record content is sent");
+    checkStep(/api\/notarise/.test(dialog.text), "Notary dialog should name the exact endpoint");
+    await click('[data-testid="notary-cancel"]');
+    await waitGone('[data-testid="notary-consent-dialog"]');
+    await sleep(300);
+    checkStep(evidence.notaryRequests.length === before, "Cancelling the notary dialog must not contact the notary");
+    const after = await evalValue(
+      main,
+      `({
+        status: document.querySelector('[data-testid="notary-status"]')?.innerText,
+        fact: document.querySelector('[data-testid="notary-fact"]')?.innerText,
+        notarisation: JSON.parse(localStorage.getItem("switchproof.console.v1") || "null")?.sessions?.[${cssString(pack.id)}]?.notarisation ?? null
+      })`,
+    );
+    checkStep(after.status === "Not attached", `Expected Not attached after cancel, got ${after.status}`);
+    checkStep(after.fact === "Not attached", "Proof facts should still show no notary attestation");
+    checkStep(after.notarisation === null, "No notarisation should be stored after cancelling consent");
+    return { canceled: true, requests: evidence.notaryRequests.length - before, text: dialog.text.replace(/\n/g, " | ").slice(0, 400) };
+  });
+
+  await step(`${pack.id}: notarise receipt metadata and verify attestation in browser`, async () => {
+    const before = evidence.notaryRequests.length;
+    await click('[data-testid="notarise-button"]');
+    await waitVisible('[data-testid="notary-consent-dialog"]');
+    await click('[data-testid="notary-send"]');
+    await waitGone('[data-testid="notary-consent-dialog"]');
+    const status = await waitFor(
+      "verified notary attestation",
+      async () => {
+        const view = await evalValue(
+          main,
+          `({
+            status: document.querySelector('[data-testid="notary-status"]')?.innerText || null,
+            error: document.querySelector('[data-testid="notary-error"]')?.innerText || null,
+            disabled: document.querySelector('[data-testid="notarise-button"]')?.disabled ?? false
+          })`,
+        );
+        if (NOTARY_MODE === "down") return view.error ? view : null;
+        if (view.error) throw new Error(`Notary error shown: ${view.error}`);
+        return view.status === "Notarised" ? view : null;
+      },
+      NOTARY_MODE === "down" ? 20000 : 100000,
+      250,
+    );
+    const stored = await evalValue(
+      main,
+      `(() => {
+        const state = JSON.parse(localStorage.getItem("switchproof.console.v1") || "null");
+        const session = state?.sessions?.[${cssString(pack.id)}] || null;
+        return { finalised: session?.finalised || null, notarisation: session?.notarisation || null };
+      })()`,
+    );
+    const notarisation = stored.notarisation;
+    const finalised = stored.finalised;
+    if (NOTARY_MODE === "down") {
+      checkStep(notarisation?.ok === false && notarisation?.verified === false, "Stored notarisation should record the failure");
+      checkStep(typeof notarisation?.reason === "string" && notarisation.reason.length > 20, "Failure should carry a user-facing reason");
+      checkStep(!notarisation?.attestation, "No attestation should be stored when the notary is unreachable");
+      const view = await evalValue(
+        main,
+        `({
+          error: document.querySelector('[data-testid="notary-error"]')?.innerText || "",
+          fact: document.querySelector('[data-testid="notary-fact"]')?.innerText || "",
+          status: document.querySelector('[data-testid="notary-status"]')?.innerText || "",
+          label: document.querySelector('[data-testid="notarise-button"]')?.innerText || ""
+        })`,
+      );
+      checkStep(view.error.includes("Notarisation did not complete"), "Error panel should explain that notarisation did not complete");
+      checkStep(/still a\s+browser-verified\s+consistency record/.test(view.error), `Error panel should say the local proof is intact: ${JSON.stringify(view.error)}`);
+      checkStep(view.fact === "Not attached", `Proof facts should show Not attached, got ${view.fact}`);
+      checkStep(/Try the notary again/.test(view.label), "Retry action should be offered");
+      const paths = evidence.notaryRequests.slice(before).map((requestUrl) => new URL(requestUrl).pathname);
+      checkStep(JSON.stringify(paths) === JSON.stringify(["/api/notarise"]), `Unreachable notary should stop after the notarise attempt, saw ${JSON.stringify(paths)}`);
+      const file = await screenshot(`product-${pack.id}-notary-down.png`, { scrollTo: "#step-finalise" });
+      return {
+        mode: "down",
+        status: view.status,
+        reason: notarisation.reason,
+        requests: paths,
+        screenshot: path.basename(file),
+      };
+    }
+    checkStep(notarisation?.ok === true && notarisation?.verified === true, "Stored notarisation should be verified");
+    checkStep(notarisation?.notaryUrl === NOTARY_BASE, `Unexpected notary URL: ${notarisation?.notaryUrl}`);
+    const attestation = notarisation.attestation;
+    const publicKey = notarisation.publicKey;
+    checkStep(Boolean(attestation && publicKey), "Stored notarisation should include attestation and public key");
+    const statement = attestation.statement;
+    checkStep(statement.packId === pack.id, "Attested pack id mismatch");
+    checkStep(statement.batchId === pack.batchId, "Attested batch id mismatch");
+    checkStep(statement.mappingVersion === finalised.mappingVersion, "Attested mapping version mismatch");
+    checkStep(statement.stagedDigest === finalised.stagedDigest, "Attested staged digest mismatch");
+    checkStep(statement.finalisationReceipt === finalised.finalisationReceipt, "Attested finalisation receipt mismatch");
+    checkStep(statement.finalisedCount === finalised.finalisedCount, "Attested finalised count mismatch");
+    checkStep(Number.isInteger(statement.excludedCount) && statement.excludedCount >= pack.exclusions.length, "Attested excluded count is missing");
+    checkStep(statement.consoleOrigin === new URL(UI_URL).origin, `Attested console origin mismatch: ${statement.consoleOrigin}`);
+    checkStep(
+      JSON.stringify(Object.keys(statement).sort()) === JSON.stringify(NOTARY_STATEMENT_KEYS),
+      `Attestation statement must contain metadata fields only, got ${Object.keys(statement).sort().join(",")}`,
+    );
+    const nodeCheck = await verifyAttestationInNode(attestation, publicKey);
+    const paths = evidence.notaryRequests.slice(before).map((requestUrl) => new URL(requestUrl).pathname);
+    checkStep(
+      JSON.stringify(paths) === JSON.stringify(["/api/notarise", "/api/public-key"]),
+      `Expected notarise then public-key requests, saw ${JSON.stringify(paths)}`,
+    );
+    checkStep(
+      evidence.notaryRequests.slice(before).every((requestUrl) => requestUrl.startsWith(`${NOTARY_BASE}api/`)),
+      "Notary requests should target only the configured notary origin",
+    );
+    const fact = await evalValue(main, `document.querySelector('[data-testid="notary-fact"]')?.innerText`);
+    checkStep(fact === `Signed · ${attestation.issuedAt}`, `Unexpected notary fact: ${fact}`);
+    const file = await screenshot(`product-${pack.id}-notarised.png`, { scrollTo: "#step-finalise" });
+    return {
+      status: status.status,
+      keyId: attestation.keyId,
+      issuedAt: attestation.issuedAt,
+      statementDigest: attestation.statementDigest,
+      nodeCheck,
+      requests: paths,
+      screenshot: path.basename(file),
+    };
+  });
+
   await step(`${pack.id}: download proof report JSON`, async () => {
     await waitVisible('[data-testid="download-report"]');
     await click('[data-testid="download-report"]');
@@ -654,15 +878,42 @@ async function runPack(pack, index) {
     checkStep(report.approval?.approvedByVisitor === true, "Report should record approval");
     checkStep(report.finalisation?.ok === true, "Report should include finalisation receipt");
     checkStep(report.mapping?.decisions?.[pack.mappingSource] === pack.mappingTarget, "Report mapping decision mismatch");
+    const attested = report.notarisation?.attestation;
+    if (NOTARY_MODE === "down") {
+      checkStep(report.notarisation?.ok === false && report.notarisation?.verified === false, "Report should record that the notary did not attest this proof");
+      checkStep(!attested, "Report should not contain an attestation when the notary was unreachable");
+      checkStep(/No notary signature is attached/.test(report.notice || ""), "Report notice should say no notary signature is attached");
+    } else {
+      checkStep(report.notarisation?.ok === true && report.notarisation?.verified === true, "Report should include the verified notary attestation");
+      checkStep(attested?.keyId === report.notarisation?.publicKey?.keyId, "Report public key should match the attestation key id");
+      checkStep(attested?.statement?.stagedDigest === report.finalisation.stagedDigest, "Report attestation staged digest mismatch");
+      checkStep(attested?.statement?.finalisationReceipt === report.finalisation.finalisationReceipt, "Report attestation finalisation receipt mismatch");
+      checkStep(attested?.statement?.finalisedCount === report.finalisation.finalisedCount, "Report attestation finalised count mismatch");
+      checkStep(attested?.statement?.excludedCount === report.exclusions.length, "Report attestation excluded count should match recorded exclusions");
+      checkStep(attested?.statement?.consoleOrigin === new URL(UI_URL).origin, "Report attestation console origin mismatch");
+      checkStep(
+        JSON.stringify(Object.keys(attested?.statement || {}).sort()) === JSON.stringify(NOTARY_STATEMENT_KEYS),
+        "Report attestation statement must contain metadata fields only",
+      );
+      checkStep(/notary/i.test(report.notice || ""), "Report notice should state the notary scope");
+    }
     const excludedKeys = report.exclusions.map((entry) => entry.key);
     for (const recordId of pack.exclusions) {
       checkStep(excludedKeys.some((key) => key.endsWith(`:${recordId}`)), `Report missing exclusion ${recordId}`);
     }
-    evidence.reports.push({ pack: pack.id, file: path.basename(file), finalisationReceipt: report.finalisation.finalisationReceipt, excluded: excludedKeys });
+    evidence.reports.push({
+      pack: pack.id,
+      file: path.basename(file),
+      finalisationReceipt: report.finalisation.finalisationReceipt,
+      excluded: excludedKeys,
+      notarised: NOTARY_MODE !== "down",
+      notaryKeyId: attested?.keyId,
+    });
     return {
       file: path.basename(file),
       finalisationReceipt: report.finalisation.finalisationReceipt,
       excludedCount: report.exclusions.length,
+      notarised: NOTARY_MODE !== "down",
     };
   });
 
@@ -717,8 +968,16 @@ async function run() {
   main = await Cdp.connect(page.webSocketDebuggerUrl);
   await main.send("Runtime.enable");
   await main.send("Page.enable");
+  await main.send("Network.enable");
   await main.send("Emulation.setDeviceMetricsOverride", { width: 1400, height: 1100, deviceScaleFactor: 1, mobile: false });
   main.onEvent((msg) => {
+    if (msg.method === "Network.requestWillBeSent") {
+      const url = String(msg.params?.request?.url || "");
+      const method = String(msg.params?.request?.method || "");
+      if (method !== "OPTIONS" && (url.includes("/api/notarise") || url.includes("/api/public-key"))) {
+        evidence.notaryRequests.push(url);
+      }
+    }
     if (msg.method === "Runtime.exceptionThrown") {
       evidence.consoleErrors.push(String(msg.params?.exceptionDetails?.exception?.description || msg.params?.exceptionDetails?.text).slice(0, 600));
     }
@@ -789,6 +1048,7 @@ async function run() {
         const state = JSON.parse(localStorage.getItem("switchproof.console.v1") || "null");
         return {
           finalised: Object.fromEntries(Object.entries(state?.sessions || {}).map(([id, s]) => [id, Boolean(s.finalised?.ok)])),
+          notarised: Object.fromEntries(Object.entries(state?.sessions || {}).map(([id, s]) => [id, Boolean(s.notarisation?.ok && s.notarisation?.verified)])),
           mapping: Object.fromEntries(Object.entries(state?.sessions || {}).map(([id, s]) => [id, s.mappingVersion])),
           logCount: state?.log?.length || 0,
           log: (state?.log || []).map((entry) => ({ action: entry.action, outcome: entry.outcome, desk: entry.desk, detail: entry.detail })),
@@ -799,7 +1059,19 @@ async function run() {
     checkStep(Object.values(stored.finalised).length === 5 && Object.values(stored.finalised).every(Boolean), "All five packs should be finalised in local state");
     checkStep(stored.log.some((entry) => entry.action === "stage_import" && entry.outcome === "ok"), "Stage ok should be logged");
     checkStep(stored.log.some((entry) => entry.action === "finalise_import" && entry.outcome === "ok"), "Finalise ok should be logged");
-    checkStep(stored.log.filter((entry) => entry.outcome === "error").length === 0, `Unexpected error log entries: ${JSON.stringify(stored.log.filter((entry) => entry.outcome === "error"))}`);
+    checkStep(stored.log.filter((entry) => entry.action === "POST /api/notarise" && entry.outcome === "cancelled").length >= 5, "Cancelled notary consent should be logged without contacting the notary");
+    if (NOTARY_MODE === "down") {
+      checkStep(Object.values(stored.notarised).length === 5 && Object.values(stored.notarised).every((value) => value === false), "No pack should carry an attestation when the notary is unreachable");
+      const notaryErrors = stored.log.filter((entry) => entry.action === "POST /api/notarise" && entry.outcome === "error");
+      checkStep(notaryErrors.length === 5, `Expected five logged notary failures, saw ${notaryErrors.length}`);
+      checkStep(stored.log.filter((entry) => entry.outcome === "error").every((entry) => entry.action === "POST /api/notarise"), "Only notary calls should fail in this mode");
+      checkStep(evidence.notaryRequests.length === 5, `Expected five unreachable notarise attempts, saw ${evidence.notaryRequests.length}`);
+    } else {
+      checkStep(Object.values(stored.notarised).length === 5 && Object.values(stored.notarised).every(Boolean), "All five packs should carry a verified notary attestation in local state");
+      checkStep(stored.log.some((entry) => entry.action === "POST /api/notarise" && entry.outcome === "ok"), "Notarise ok should be logged");
+      checkStep(evidence.notaryRequests.length === 10, `Expected 10 notary requests across five packs (notarise + public key), saw ${evidence.notaryRequests.length}`);
+      checkStep(stored.log.filter((entry) => entry.outcome === "error").length === 0, `Unexpected error log entries: ${JSON.stringify(stored.log.filter((entry) => entry.outcome === "error"))}`);
+    }
     evidence.logSummary = {
       count: stored.logCount,
       byOutcome: stored.log.reduce((acc, entry) => {
@@ -815,6 +1087,14 @@ async function run() {
   });
 
   await step("no browser console errors", async () => {
+    if (NOTARY_MODE === "down") {
+      const unexpected = evidence.consoleErrors.filter(
+        (entry) => !/ERR_CONNECTION_REFUSED|Failed to load resource|Failed to fetch/i.test(entry),
+      );
+      checkStep(unexpected.length === 0, `Unexpected console errors: ${JSON.stringify(unexpected)}`);
+      checkStep(evidence.consoleErrors.length <= 5, `Expected at most one network console error per pack, saw ${evidence.consoleErrors.length}`);
+      return { expectedNetworkErrors: evidence.consoleErrors.length };
+    }
     checkStep(evidence.consoleErrors.length === 0, `Console errors: ${JSON.stringify(evidence.consoleErrors)}`);
     return "none";
   });

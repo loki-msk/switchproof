@@ -19,7 +19,7 @@ import {
   validatePayload,
 } from "../../../shared/engine.js";
 // @ts-ignore - plain ESM JavaScript shared with the desks and Node tests
-import { shortDigest } from "../../../shared/canonical.js";
+import { canonicalJson, digestCanonical, sha256Hex, shortDigest, utf8Bytes } from "../../../shared/canonical.js";
 
 import type {
   PackDefinition,
@@ -79,5 +79,5 @@ export function labelFor(collection: string, record: unknown): string {
   return recordLabel(collection, record) as string;
 }
 
-export { applyExclusions, buildPlan, shortDigest, validatePayload };
+export { applyExclusions, buildPlan, canonicalJson, digestCanonical, sha256Hex, shortDigest, utf8Bytes, validatePayload };
 export type { VerificationReceipt };

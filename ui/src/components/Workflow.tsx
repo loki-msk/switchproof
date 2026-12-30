@@ -1,5 +1,6 @@
 import type {
   ConsentState,
+  NotaryConfig,
   PackDefinition,
   PeerConfig,
   SessionState,
@@ -19,6 +20,7 @@ interface WorkflowProps {
   session: SessionState;
   consent: ConsentState;
   peers: { source: PeerConfig; target: PeerConfig; local: boolean };
+  notary: NotaryConfig;
   validation: ValidationResult | null;
   validationPending: boolean;
   verification: VerificationResult | null;
@@ -35,6 +37,7 @@ interface WorkflowProps {
   onStage: (retryKey?: string) => void;
   onApprove: (approved: boolean) => void;
   onFinalise: () => void;
+  onNotarise: () => void;
   onDownloadReport: () => void;
   onCopyDigest: () => void;
   onReset: () => void;
@@ -45,6 +48,7 @@ export function Workflow({
   session,
   consent,
   peers,
+  notary,
   validation,
   validationPending,
   verification,
@@ -61,6 +65,7 @@ export function Workflow({
   onStage,
   onApprove,
   onFinalise,
+  onNotarise,
   onDownloadReport,
   onCopyDigest,
   onReset,
@@ -144,7 +149,9 @@ export function Workflow({
         approved={Boolean(session.approved)}
         busy={busy}
         copied={copied}
+        notary={notary}
         onFinalise={onFinalise}
+        onNotarise={onNotarise}
         onDownloadReport={onDownloadReport}
         onCopyDigest={onCopyDigest}
         onReset={onReset}

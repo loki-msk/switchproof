@@ -1,12 +1,13 @@
-import type { PeerConfig } from "../types";
+import type { NotaryConfig, PeerConfig } from "../types";
 import { hostLabel } from "../lib/peers";
 
 interface FooterProps {
   source: PeerConfig;
   target: PeerConfig;
+  notary: NotaryConfig;
 }
 
-export function Footer({ source, target }: FooterProps) {
+export function Footer({ source, target, notary }: FooterProps) {
   return (
     <footer className="site-footer">
       <div className="wrap footer-grid">
@@ -30,6 +31,12 @@ export function Footer({ source, target }: FooterProps) {
               TargetSuite (destination desk)
             </a>{" "}
             on <code>{hostLabel(target.origin)}</code>
+          </p>
+          <p>
+            <a href={`${notary.base}api/public-key`} target="_blank" rel="noreferrer">
+              Optional notary public key
+            </a>{" "}
+            on <code>{hostLabel(notary.origin)}</code>
           </p>
         </div>
         <div>

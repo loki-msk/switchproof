@@ -1,5 +1,6 @@
 import type {
   LogEntry,
+  NotaryConfig,
   PackDefinition,
   PeerConfig,
   SessionState,
@@ -17,7 +18,7 @@ interface SidebarProps {
   stagedCurrent: boolean;
   mappingReady: boolean;
   log: LogEntry[];
-  peers: { source: PeerConfig; target: PeerConfig; local: boolean };
+  peers: { source: PeerConfig; target: PeerConfig; notary: NotaryConfig; local: boolean };
 }
 
 function outcomeLabel(outcome: LogEntry["outcome"]): string {
@@ -183,12 +184,16 @@ export function Sidebar({
           <p>
             <span className="dot target" /> TargetSuite: <code>{hostLabel(peers.target.origin)}</code>
           </p>
+          <p>
+            <span className="dot notary" /> Optional notary: <code>{hostLabel(peers.notary.origin)}</code>
+          </p>
         </div>
       </section>
 
       <p className="sidebar-note">
         State lives in this browser only. No account, no analytics, no SwitchProof server storing
-        your run. This is a synthetic demo; receipts are consistency checks between the demo desks,
+        your run. The optional notary receives receipt metadata only after you confirm in the
+        console. This is a synthetic demo; receipts are consistency checks between the demo desks,
         not real-world compliance certificates.
       </p>
     </aside>
