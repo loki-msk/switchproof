@@ -38,16 +38,11 @@ jobs:
 
       - name: Build the React console for https://loki-msk.github.io/switchproof/
         env:
-          # Demo desks: pinned copies of desks/source and desks/target at commit 6971306,
-          # served from two different HTTPS origins with CORS enabled. They are the
-          # zero-signup fallback while the Render Blueprint services do not exist yet.
-          # When Render has created switchproof-source and switchproof-target, switch
-          # these two values to https://switchproof-source.onrender.com/ and
-          # https://switchproof-target.onrender.com/ (see docs/DEPLOYMENT.md).
-          VITE_SOURCE_DESK_URL: https://raw.githack.com/loki-msk/switchproof/6971306/desks/source/
-          VITE_TARGET_DESK_URL: https://rawcdn.githack.com/loki-msk/switchproof/6971306/desks/target/
-          # Optional .NET notary. If it is asleep or not deployed, the console records
-          # the failure and keeps the complete local proof.
+          # The three free Render services defined in render.yaml (switchproof-source,
+          # switchproof-target, switchproof-notary). If Render assigns different
+          # hostnames, update these values and the fallbacks in ui/src/lib/peers.ts.
+          VITE_SOURCE_DESK_URL: https://switchproof-source.onrender.com/
+          VITE_TARGET_DESK_URL: https://switchproof-target.onrender.com/
           VITE_NOTARY_URL: https://switchproof-notary.onrender.com/
         run: npm run build --workspace ui
 

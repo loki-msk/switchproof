@@ -12,12 +12,12 @@ Built for the **Cognizant Open Agentic Web Challenge 2027**.
 
 Status on 31 December 2026:
 
-- **Console (React UI):** `https://loki-msk.github.io/switchproof/` — deployed by `.github/workflows/pages.yml` from `main`.
-- **Demo desks:** `https://raw.githack.com/loki-msk/switchproof/6971306/desks/source/` (SourceSuite) and `https://rawcdn.githack.com/loki-msk/switchproof/6971306/desks/target/` (TargetSuite). These are pinned copies of `desks/source` and `desks/target` at commit `6971306`, served by githack from two different HTTPS origins with CORS enabled, so the console's cross-origin bridge calls work with no signup.
-- **Render services:** `render.yaml` defines three free services (`switchproof-source`, `switchproof-target`, `switchproof-notary`). They have not been created yet because that needs a Render dashboard login. When they exist, the two desk URLs in the Pages workflow switch to the Render hostnames — see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
-- **Optional .NET notary:** not deployed yet. Until it is, the console's notary step reports an honest failure and the proof report says "No notary signature is attached". The notary itself is implemented and verified locally (tests and live checks below).
+- **Console (React UI):** `https://loki-msk.github.io/switchproof/` — deployed by `.github/workflows/pages.yml` from `main`; passes the official Stage 1 page and file check.
+- **Demo desks and notary:** defined in `render.yaml` as three free Render services (`switchproof-source` → `https://switchproof-source.onrender.com/`, `switchproof-target` → `https://switchproof-target.onrender.com/`, `switchproof-notary` → `https://switchproof-notary.onrender.com/`). **They are not created yet** because applying the Blueprint needs a Render dashboard login. The Pages workflow already builds the console with those three hostnames, so the live five-pack run starts working as soon as the Blueprint is applied under those names — see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+- **Until then:** the local demo is complete and verified, and the live console passes Stage 1, but a live migration run cannot reach the demo desks. Pinned githack copies were tried as an interim host and rejected: githack shows an "External Content Notice" page on top-level popup navigations in a fresh browser, so TargetSuite's own confirmation window could not open.
+- **Optional .NET notary:** once deployed, if it is asleep or unreachable the notary step reports an honest failure and the proof report says "No notary signature is attached". The notary itself is implemented and verified locally (tests and live checks below).
 
-No account, AI key or payment is needed. The console runs the whole five-pack demo by itself; the optional assistant at the bottom of the console only works if a visitor adds their own AI provider key. A Render free web service sleeps when idle, so once the notary is deployed the first notary request may take up to a minute to wake; the console waits up to 90 seconds and keeps a complete local proof if the notary is unavailable.
+No account, AI key or payment is needed to run the demo. The console runs the whole five-pack demo by itself; the optional assistant at the bottom of the console only works if a visitor adds their own AI provider key. A Render free web service sleeps when idle, so once the notary is deployed the first notary request may take up to a minute to wake; the console waits up to 90 seconds and keeps a complete local proof if the notary is unavailable.
 
 ## What is in this repository
 
@@ -65,7 +65,7 @@ The engine is generic. Each pack supplies synthetic records, destination rules a
 
 ## Open Agentic Web
 
-Each of the three origins is an agent site built with the official agentify-website skill and reference runtime (copied unchanged into `ui/public/runtime/`, `desks/source/runtime/` and `desks/target/runtime/`).
+Each of the three origins publishes the official agent files and the unchanged reference runtime (copied into `ui/public/runtime/`, `desks/source/runtime/` and `desks/target/runtime/`). The console is the Stage 1 conformant agent site (its page mounts the optional assistant, and `check_site.mjs` passes on it). The two desks are partner sites: their networks and bridges are checked with `check_partner.mjs`, and their own pages do not mount a chat UI.
 
 - **Console network `switchproof`** (`ui/public/agent-manifest.json`, built from `ui/public/switchproof.hocon` with `build_network.mjs`):
   - front agent `switchproof_assistant` with one read-only website action, `website_get_console_status` (`ui/public/site-actions.js`);

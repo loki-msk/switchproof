@@ -13,19 +13,22 @@ Nothing here needs a payment method. If a host asks for card details, stop and d
 
 ## Current status (31 December 2026)
 
-| Piece | Live now | Pending |
-|---|---|---|
-| Console UI | `https://loki-msk.github.io/switchproof/` (GitHub Pages, built by Actions) | — |
-| SourceSuite | `https://raw.githack.com/loki-msk/switchproof/6971306/desks/source/` (pinned copy of `desks/source` at commit `6971306`) | `https://switchproof-source.onrender.com/` |
-| TargetSuite | `https://rawcdn.githack.com/loki-msk/switchproof/6971306/desks/target/` (pinned copy of `desks/target` at commit `6971306`) | `https://switchproof-target.onrender.com/` |
-| Notary | not deployed; console reports the failure and keeps the local proof | `https://switchproof-notary.onrender.com/` |
+| Piece | State |
+|---|---|
+| Console UI | **Live:** `https://loki-msk.github.io/switchproof/` (GitHub Pages, built by Actions). Passes the official Stage 1 page and file check. Built with the three Render hostnames below. |
+| SourceSuite | **Pending Render:** `https://switchproof-source.onrender.com/` has not been created yet. |
+| TargetSuite | **Pending Render:** `https://switchproof-target.onrender.com/` has not been created yet. |
+| Notary | **Pending Render:** `https://switchproof-notary.onrender.com/` has not been created yet. |
 
-The two githack URLs use different hostnames (`raw.githack.com` and `rawcdn.githack.com`), so
-they are two separate origins from each other and from `https://loki-msk.github.io`. They are
-pinned to commit `6971306`; the desks have not changed since that commit. When the Render
-services exist, change `VITE_SOURCE_DESK_URL` and `VITE_TARGET_DESK_URL` in
-`.github/workflows/pages.yml` back to the Render hostnames, push to `main`, and wait for the
-Pages workflow to finish.
+Until the Render Blueprint is applied, the live console loads and its optional assistant
+works, but a migration run cannot read the two demo desks. Pinned githack copies
+(`raw.githack.com` for SourceSuite, `rawcdn.githack.com` for TargetSuite) were tried as an
+interim host and rejected: githack serves hidden iframe reads, but a browser popup in a fresh
+profile lands on githack's "External Content Notice" page instead of TargetSuite's own
+confirmation window. That breaks the write and finalisation steps, so githack is not used for
+the live demo.
+
+After applying the Blueprint, verify the live deployment with the commands in section 4.
 
 ## 1. GitHub Pages (console UI)
 
@@ -37,10 +40,10 @@ The workflow `.github/workflows/pages.yml` runs on pushes to `main` that touch `
 2. Run the workflow (push, or **Actions → Deploy SwitchProof console to GitHub Pages → Run workflow**).
 3. The site is published at `https://loki-msk.github.io/switchproof/`.
 
-The workflow builds with (as of 31 December 2026):
+The workflow builds with:
 
-- `VITE_SOURCE_DESK_URL=https://raw.githack.com/loki-msk/switchproof/6971306/desks/source/` (switch to `https://switchproof-source.onrender.com/` once the Render service exists)
-- `VITE_TARGET_DESK_URL=https://rawcdn.githack.com/loki-msk/switchproof/6971306/desks/target/` (switch to `https://switchproof-target.onrender.com/` once the Render service exists)
+- `VITE_SOURCE_DESK_URL=https://switchproof-source.onrender.com/`
+- `VITE_TARGET_DESK_URL=https://switchproof-target.onrender.com/`
 - `VITE_NOTARY_URL=https://switchproof-notary.onrender.com/`
 
 If Render assigns different hostnames (service names are unique across Render), update
