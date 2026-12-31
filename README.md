@@ -122,9 +122,14 @@ Verification helpers:
 
 Deployment, hostname fallbacks and live verification commands are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Design notes are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## Verification recorded locally
+## Verification recorded
 
-Local evidence files are in `docs/evidence/` (recorded 30–31 December 2026, synthetic data, loopback servers):
+Live and local evidence files are in `docs/evidence/` (recorded 30–31 December 2026, synthetic data):
+
+- **live console on GitHub Pages** (`https://loki-msk.github.io/switchproof/`): official `check_site.mjs` PASS, 28 checks — files and page meet Stage 1 criteria (the real-model request is skipped without a key; no warnings on HTTPS); official `check_partner.mjs` confirms the console network can be called from other sites;
+- **live migration run on the public endpoints: BLOCKED** until the Render Blueprint services exist (see "Live demo" above); the desks are not reachable at their production hostnames yet.
+
+Local evidence (loopback servers, fresh browser profiles):
 
 - shared engine tests: 24 passed, 0 failed (`npm test`);
 - notary tests: 64 passed, 0 failed (`dotnet test notary\SwitchProof.Notary.sln`);

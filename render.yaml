@@ -28,10 +28,11 @@ services:
       - key: SWITCHPROOF_ALLOWED_ORIGINS
         value: https://loki-msk.github.io
 
+  # Static sites are hosted on Render's global CDN: the Blueprint reference marks
+  # `plan` and `region` as unsupported for them, so neither is set here.
   - type: web
     name: switchproof-source
     runtime: static
-    region: singapore
     rootDir: desks/source
     buildCommand: echo "SourceSuite (demo) is a static site; nothing to build."
     staticPublishPath: .
@@ -43,7 +44,6 @@ services:
   - type: web
     name: switchproof-target
     runtime: static
-    region: singapore
     rootDir: desks/target
     buildCommand: echo "TargetSuite (demo) is a static site; nothing to build."
     staticPublishPath: .
