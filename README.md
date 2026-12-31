@@ -10,14 +10,14 @@ Built for the **Cognizant Open Agentic Web Challenge 2027**.
 
 ## Live demo
 
-The public endpoints are the ones in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md):
+Status on 31 December 2026:
 
-- Console (React UI): `https://loki-msk.github.io/switchproof/`
-- SourceSuite demo source desk: `https://switchproof-source.onrender.com/`
-- TargetSuite demo destination desk: `https://switchproof-target.onrender.com/`
-- Optional .NET notary: `https://switchproof-notary.onrender.com/`
+- **Console (React UI):** `https://loki-msk.github.io/switchproof/` — deployed by `.github/workflows/pages.yml` from `main`.
+- **Demo desks:** `https://raw.githack.com/loki-msk/switchproof/6971306/desks/source/` (SourceSuite) and `https://rawcdn.githack.com/loki-msk/switchproof/6971306/desks/target/` (TargetSuite). These are pinned copies of `desks/source` and `desks/target` at commit `6971306`, served by githack from two different HTTPS origins with CORS enabled, so the console's cross-origin bridge calls work with no signup.
+- **Render services:** `render.yaml` defines three free services (`switchproof-source`, `switchproof-target`, `switchproof-notary`). They have not been created yet because that needs a Render dashboard login. When they exist, the two desk URLs in the Pages workflow switch to the Render hostnames — see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+- **Optional .NET notary:** not deployed yet. Until it is, the console's notary step reports an honest failure and the proof report says "No notary signature is attached". The notary itself is implemented and verified locally (tests and live checks below).
 
-No account, AI key or payment is needed. The console runs the whole five-pack demo by itself; the optional assistant at the bottom of the console only works if a visitor adds their own AI provider key. Render free web services sleep when idle, so the first notary request may take up to a minute to wake; the console waits up to 90 seconds and keeps a complete local proof if the notary is unavailable.
+No account, AI key or payment is needed. The console runs the whole five-pack demo by itself; the optional assistant at the bottom of the console only works if a visitor adds their own AI provider key. A Render free web service sleeps when idle, so once the notary is deployed the first notary request may take up to a minute to wake; the console waits up to 90 seconds and keeps a complete local proof if the notary is unavailable.
 
 ## What is in this repository
 

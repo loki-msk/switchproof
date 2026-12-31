@@ -11,6 +11,22 @@ SwitchProof runs on four free services at three separate HTTPS origins:
 
 Nothing here needs a payment method. If a host asks for card details, stop and do not continue.
 
+## Current status (31 December 2026)
+
+| Piece | Live now | Pending |
+|---|---|---|
+| Console UI | `https://loki-msk.github.io/switchproof/` (GitHub Pages, built by Actions) | — |
+| SourceSuite | `https://raw.githack.com/loki-msk/switchproof/6971306/desks/source/` (pinned copy of `desks/source` at commit `6971306`) | `https://switchproof-source.onrender.com/` |
+| TargetSuite | `https://rawcdn.githack.com/loki-msk/switchproof/6971306/desks/target/` (pinned copy of `desks/target` at commit `6971306`) | `https://switchproof-target.onrender.com/` |
+| Notary | not deployed; console reports the failure and keeps the local proof | `https://switchproof-notary.onrender.com/` |
+
+The two githack URLs use different hostnames (`raw.githack.com` and `rawcdn.githack.com`), so
+they are two separate origins from each other and from `https://loki-msk.github.io`. They are
+pinned to commit `6971306`; the desks have not changed since that commit. When the Render
+services exist, change `VITE_SOURCE_DESK_URL` and `VITE_TARGET_DESK_URL` in
+`.github/workflows/pages.yml` back to the Render hostnames, push to `main`, and wait for the
+Pages workflow to finish.
+
 ## 1. GitHub Pages (console UI)
 
 The workflow `.github/workflows/pages.yml` runs on pushes to `main` that touch `ui/`,
@@ -21,15 +37,16 @@ The workflow `.github/workflows/pages.yml` runs on pushes to `main` that touch `
 2. Run the workflow (push, or **Actions → Deploy SwitchProof console to GitHub Pages → Run workflow**).
 3. The site is published at `https://loki-msk.github.io/switchproof/`.
 
-The workflow builds with:
+The workflow builds with (as of 31 December 2026):
 
-- `VITE_SOURCE_DESK_URL=https://switchproof-source.onrender.com/`
-- `VITE_TARGET_DESK_URL=https://switchproof-target.onrender.com/`
+- `VITE_SOURCE_DESK_URL=https://raw.githack.com/loki-msk/switchproof/6971306/desks/source/` (switch to `https://switchproof-source.onrender.com/` once the Render service exists)
+- `VITE_TARGET_DESK_URL=https://rawcdn.githack.com/loki-msk/switchproof/6971306/desks/target/` (switch to `https://switchproof-target.onrender.com/` once the Render service exists)
 - `VITE_NOTARY_URL=https://switchproof-notary.onrender.com/`
 
 If Render assigns different hostnames (service names are unique across Render), update
 those three values in the workflow and the fallback URLs in `ui/src/lib/peers.ts`, then
-push to `main` so Pages rebuilds.
+push to `main` so Pages rebuilds. Also update `SWITCHPROOF_ALLOWED_ORIGINS` on the notary
+if the console origin ever changes from `https://loki-msk.github.io`.
 
 ## 2. Render Blueprint (desks + notary)
 
