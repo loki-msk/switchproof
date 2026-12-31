@@ -13,22 +13,28 @@ Nothing here needs a payment method. If a host asks for card details, stop and d
 
 ## Current status (31 December 2026)
 
-| Piece | State |
-|---|---|
-| Console UI | **Live:** `https://loki-msk.github.io/switchproof/` (GitHub Pages, built by Actions). Passes the official Stage 1 page and file check. Built with the three Render hostnames below. |
-| SourceSuite | **Pending Render:** `https://switchproof-source.onrender.com/` has not been created yet. |
-| TargetSuite | **Pending Render:** `https://switchproof-target.onrender.com/` has not been created yet. |
-| Notary | **Pending Render:** `https://switchproof-notary.onrender.com/` has not been created yet. |
+The Render Blueprint was applied on 31 December 2026 under the name `switchproof` (sync
+`f138a30`); all four pieces are live on free plans with no payment card:
 
-Until the Render Blueprint is applied, the live console loads and its optional assistant
-works, but a migration run cannot read the two demo desks. Pinned githack copies
-(`raw.githack.com` for SourceSuite, `rawcdn.githack.com` for TargetSuite) were tried as an
-interim host and rejected: githack serves hidden iframe reads, but a browser popup in a fresh
-profile lands on githack's "External Content Notice" page instead of TargetSuite's own
-confirmation window. That breaks the write and finalisation steps, so githack is not used for
-the live demo.
+| Piece | State | Verified by |
+|---|---|---|
+| Console UI | **Live:** `https://loki-msk.github.io/switchproof/` (GitHub Pages, built by Actions) | official `check_site.mjs` PASS (28 checks); `check_partner.mjs` OK; live 70/70 browser run |
+| SourceSuite | **Live:** `https://switchproof-source.onrender.com/` (Render static site) | `check_partner.mjs` OK from the console origin; read steps of the live run |
+| TargetSuite | **Live:** `https://switchproof-target.onrender.com/` (Render static site) | `check_partner.mjs` OK from the console origin; stage and finalise popups in the live run |
+| Notary | **Live:** `https://switchproof-notary.onrender.com/` (Render Docker web service, free plan) | `tools/notary-live-test.mjs` 11/11; live ES256 attestations verified in the browser and independently in Node |
 
-After applying the Blueprint, verify the live deployment with the commands in section 4.
+Recorded evidence is in `docs/evidence/` (`product-browser-test-live.json`,
+`notary-live-test-render.txt`, `check-partner-live-*.txt`, `check-site-live-console.json`,
+`screenshots-live/`). The console was built from `770e34e` and the Render services from
+`f138a30`; the UI, engine and desk files are identical in both commits.
+
+Pinned githack copies (`raw.githack.com` for SourceSuite, `rawcdn.githack.com` for
+TargetSuite) were tried as an interim host before Render was live and rejected: githack
+serves hidden iframe reads, but a browser popup in a fresh profile lands on githack's
+"External Content Notice" page instead of TargetSuite's own confirmation window. That
+breaks the write and finalisation steps, so githack is not used for the live demo.
+
+Re-run the verification commands in section 4 after any change to the deployed files.
 
 ## 1. GitHub Pages (console UI)
 
@@ -64,8 +70,10 @@ region. The two desks are static sites; the notary is a Docker web service built
    node -e "const { webcrypto } = require('node:crypto'); const fs = require('fs'); (async () => { const kp = await webcrypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']); const pkcs8 = await webcrypto.subtle.exportKey('pkcs8', kp.privateKey); fs.writeFileSync('logs/notary-prod-key.b64', Buffer.from(pkcs8).toString('base64'), 'utf8'); console.log('key written'); })();"
    ```
 
-2. In Render: **New + → Blueprint → connect `loki-msk/switchproof`** and apply. Render reads
-   `render.yaml` and creates:
+2. In Render: **New + → Blueprint → connect `loki-msk/switchproof`** and apply (or open
+   `https://render.com/deploy?repo=https://github.com/loki-msk/switchproof` while logged in).
+   The Blueprint needs a unique name in the workspace (the one used here is `switchproof`).
+   Render reads `render.yaml` and creates:
    - `switchproof-notary` (web, Docker, free) with `healthCheckPath: /api/health`;
    - `switchproof-source` (static site, root `desks/source`);
    - `switchproof-target` (static site, root `desks/target`).
@@ -104,10 +112,9 @@ Run from `switchproof/` after all services are live:
 # Notary: health, CORS, attestation, WebCrypto verification, tamper and size checks
 $env:NOTARY_URL = "https://switchproof-notary.onrender.com"; node tools/notary-live-test.mjs
 
-# Official Stage 1 conformance (files + page)
+# Official Stage 1 conformance (files + page) for the console, the agent site.
+# The two desks are partner sites without a chat mount: check them with check_partner below.
 node C:\Users\lokes\AppData\Local\Temp\opencode\agentic-web\conformance\check_site.mjs https://loki-msk.github.io/switchproof/
-node C:\Users\lokes\AppData\Local\Temp\opencode\agentic-web\conformance\check_site.mjs https://switchproof-source.onrender.com/
-node C:\Users\lokes\AppData\Local\Temp\opencode\agentic-web\conformance\check_site.mjs https://switchproof-target.onrender.com/
 
 # What other agent sites get when they call each network
 $skill = "C:\Users\lokes\AppData\Local\Temp\opencode\agentic-web\skills\agentify-website\scripts\check_partner.mjs"

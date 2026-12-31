@@ -1,5 +1,5 @@
 Partner network: https://loki-msk.github.io/switchproof/switchproof
-Caller origin: any site. Pass --origin <this site's origin> to check yours.
+Caller origin: https://loki-msk.github.io
 Read: https://loki-msk.github.io/switchproof/agent-manifest.json (200)
 Read: https://loki-msk.github.io/switchproof/switchproof.network.json (200)
 Read: https://loki-msk.github.io/switchproof/links.json (200)
@@ -15,10 +15,11 @@ It runs on the visitor's model, or else this site's front-agent model, within th
       website action get_console_status, if the partner's bridge shares it with this site
   links.json: none
 
-A site that calls this network adds:
+Add to this site:
   allowed_peers in agent-manifest.json: "https://loki-msk.github.io"
   tools of the calling agent: "https://loki-msk.github.io/switchproof/switchproof"
   link_labels in the .hocon: "https://loki-msk.github.io/switchproof/switchproof": "SwitchProof Assistant" (suggested; write your own)
   Tool name the model sees: switchproof_switchproof
 
-OK: https://loki-msk.github.io/switchproof/switchproof can be called from other sites.
+WARNING: --origin is the partner's own origin, so no CORS header is checked. Leave out --origin, or pass another site's origin.
+OK: https://loki-msk.github.io/switchproof/switchproof can be called from https://loki-msk.github.io.

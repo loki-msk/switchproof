@@ -1,0 +1,13 @@
+PASS  health :: {"ok":true,"service":"switchproof-notary","version":"1.0.0","algorithm":"ES256","keyId":"sp-u0DR5ZAYbchne0h1m0KbGd_TuZuS7tmENr-fwaskKrU","time":"2026-12-31T17:09:49Z"}
+PASS  public key is public P-256 material :: {"keyId":"sp-u0DR5ZAYbchne0h1m0KbGd_TuZuS7tmENr-fwaskKrU","jwk":{"kty":"EC","crv":"P-256","x":"MaxKb6RSouQEaWuVNH3TZJ2OI9Di4xQX-GSCvhmhwSs","y":"Eyc62QUivue8OXU3uVFqGb8RVqdJoX2-Pv19REzlMic"}}
+PASS  notarise returns an attestation :: {"status":200,"cors":"https://loki-msk.github.io","keyId":"sp-u0DR5ZAYbchne0h1m0KbGd_TuZuS7tmENr-fwaskKrU","issuedAt":"2026-12-31T17:09:50Z"}
+PASS  CORS allow-origin names the calling console :: {"allowOrigin":"https://loki-msk.github.io"}
+PASS  WebCrypto verifies the signature over canonical signing body :: {"ok":true,"reason":null}
+PASS  statement digest recomputes :: 39ccbca8ca478c7186f23bea0781bd19631d00f7ff6f06e49de2d756bc4d50e6
+PASS  signature is canonical base64url (64 raw bytes) :: {"bytes":64}
+PASS  server /api/verify accepts the attestation :: {"ok":true,"valid":true,"reason":null,"keyId":"sp-u0DR5ZAYbchne0h1m0KbGd_TuZuS7tmENr-fwaskKrU","statementDigest":"39ccbca8ca478c7186f23bea0781bd19631d00f7ff6f06e49de2d756bc4d50e6"}
+PASS  tampered count is rejected :: {"ok":true,"valid":false,"reason":"statement_digest_mismatch","keyId":"sp-u0DR5ZAYbchne0h1m0KbGd_TuZuS7tmENr-fwaskKrU","statementDigest":"d6988b0b4e571295f1ef55bb21ebcecfedd64bbc5183a84cc416a89cfff54793"}
+PASS  disallowed origin is refused without CORS access :: {"status":403,"cors":null}
+PASS  oversized body is rejected :: {"status":413}
+
+Result: PASS (11/11 checks) -> C:\loki\career\hackathons\Open-Agentic-Web-Cognizant-2027\switchproof\logs\notary-live-test.json

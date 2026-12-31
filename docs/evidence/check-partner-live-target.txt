@@ -1,0 +1,27 @@
+Partner network: https://switchproof-target.onrender.com/targetsuite-target
+Caller origin: https://loki-msk.github.io
+Read: https://switchproof-target.onrender.com/agent-manifest.json (200)
+Read: https://switchproof-target.onrender.com/targetsuite-target.network.json (200)
+Read: https://switchproof-target.onrender.com/links.json (200)
+Read: https://switchproof-target.onrender.com/bridge/action-bridge.html (200)
+Read: https://switchproof-target.onrender.com/runtime/action-bridge.js (200)
+Read: https://switchproof-target.onrender.com/bridge/agent-manifest.json (200)
+Read: https://switchproof-target.onrender.com/bridge/bridge-actions.js (200)
+
+What the partner's network can reach. It runs in this site's visitor's browser, on the visitor's key, and its instructions read every request.
+Its bridge loads https://switchproof-target.onrender.com/bridge/bridge-actions.js. The partner's agents get the reads in it that list this site's origin or "*" in callerOrigins, are in the partner's actions.agentTools, and that each agent lists in its tools. Each runs in a hidden frame on the partner's origin.
+Its front agent's instructions start: "You are the desk agent for TargetSuite (demo platform), a destination platform used for a synthetic data-migration demo."
+It runs on the visitor's model, or else this site's front-agent model, within this site's step limit. Below are the models it names:
+  - targetsuite_target_agent (front agent): model alibaba/qwen3.8-flash, max_steps 10
+      website action get_import_rules, if the partner's bridge shares it with this site
+      website action stage_import, if the partner's bridge shares it with this site
+      website action finalise_import, if the partner's bridge shares it with this site
+  links.json: none
+
+Add to this site:
+  allowed_peers in agent-manifest.json: "https://switchproof-target.onrender.com"
+  tools of the calling agent: "https://switchproof-target.onrender.com/targetsuite-target"
+  link_labels in the .hocon: "https://switchproof-target.onrender.com/targetsuite-target": "TargetSuite (demo platform)" (suggested; write your own)
+  Tool name the model sees: targetsuite_target
+
+OK: https://switchproof-target.onrender.com/targetsuite-target can be called from https://loki-msk.github.io.

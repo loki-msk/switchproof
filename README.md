@@ -6,18 +6,18 @@ SwitchProof is an independent, consent-gated migration-proof console for moving 
 
 Built for the **Cognizant Open Agentic Web Challenge 2027**.
 
-> Status: demo product built and verified locally; free-tier deployment steps are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). All data is synthetic and the demo platforms are fictional.
+> Status (31 December 2026): live on free plans with no payment card — console, two demo desks and the optional notary are deployed and the live five-pack browser run passed 70 of 70 steps. Deployment notes are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). All data is synthetic and the demo platforms are fictional.
 
 ## Live demo
 
-Status on 31 December 2026:
+Live on 31 December 2026, on free plans with no payment card:
 
-- **Console (React UI):** `https://loki-msk.github.io/switchproof/` — deployed by `.github/workflows/pages.yml` from `main`; passes the official Stage 1 page and file check.
-- **Demo desks and notary:** defined in `render.yaml` as three free Render services (`switchproof-source` → `https://switchproof-source.onrender.com/`, `switchproof-target` → `https://switchproof-target.onrender.com/`, `switchproof-notary` → `https://switchproof-notary.onrender.com/`). **They are not created yet** because applying the Blueprint needs a Render dashboard login. The Pages workflow already builds the console with those three hostnames, so the live five-pack run starts working as soon as the Blueprint is applied under those names — see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
-- **Until then:** the local demo is complete and verified, and the live console passes Stage 1, but a live migration run cannot reach the demo desks. Pinned githack copies were tried as an interim host and rejected: githack shows an "External Content Notice" page on top-level popup navigations in a fresh browser, so TargetSuite's own confirmation window could not open.
-- **Optional .NET notary:** once deployed, if it is asleep or unreachable the notary step reports an honest failure and the proof report says "No notary signature is attached". The notary itself is implemented and verified locally (tests and live checks below).
+- **Console (React UI):** `https://loki-msk.github.io/switchproof/` — GitHub Pages, deployed by `.github/workflows/pages.yml` from `main`; passes the official Stage 1 page and file check (28 checks).
+- **SourceSuite (demo source desk):** `https://switchproof-source.onrender.com/` — Render static site from `desks/source`; read-only.
+- **TargetSuite (demo destination desk):** `https://switchproof-target.onrender.com/` — Render static site from `desks/target`; staging and finalisation are confirmed in its own window.
+- **Optional .NET notary:** `https://switchproof-notary.onrender.com/` — Render free Docker web service from `notary/`; metadata only, stateless.
 
-No account, AI key or payment is needed to run the demo. The console runs the whole five-pack demo by itself; the optional assistant at the bottom of the console only works if a visitor adds their own AI provider key. A Render free web service sleeps when idle, so once the notary is deployed the first notary request may take up to a minute to wake; the console waits up to 90 seconds and keeps a complete local proof if the notary is unavailable.
+No account, AI key or payment is needed to run the demo; the console runs the whole five-pack demo by itself. The optional assistant at the bottom of the console only works if a visitor adds their own AI provider key. The Render free notary service sleeps when idle, so the first notary request after a quiet period can take up to a minute to wake; the console waits up to 90 seconds and, if the notary is unavailable, reports the failure honestly and keeps a complete local proof whose report says "No notary signature is attached". The two static desks and the console do not sleep.
 
 ## What is in this repository
 
@@ -30,7 +30,7 @@ No account, AI key or payment is needed to run the demo. The console runs the wh
 | `notary/` | .NET 10 minimal API (Core, Api, Tests) that optionally signs finalised receipt metadata; Dockerfile for Render |
 | `tools/` | Browser evidence driver, live notary check, local static server for conformance runs |
 | `render.yaml`, `.github/workflows/pages.yml` | Free-tier deployment blueprint for Render and GitHub Pages workflow |
-| `docs/` | Architecture and deployment notes; `docs/evidence/` holds recorded local check results |
+| `docs/` | Architecture and deployment notes; `docs/evidence/` holds recorded live and local check results |
 
 ## Five domain packs
 
@@ -124,10 +124,16 @@ Deployment, hostname fallbacks and live verification commands are in [docs/DEPLO
 
 ## Verification recorded
 
-Live and local evidence files are in `docs/evidence/` (recorded 30–31 December 2026, synthetic data):
+Live and local evidence files are in `docs/evidence/` (recorded 30–31 December 2026, synthetic data). The deployed console was built from commit `770e34e` and the Render services from `f138a30`; the UI, engine and desk files are identical in both commits.
 
-- **live console on GitHub Pages** (`https://loki-msk.github.io/switchproof/`): official `check_site.mjs` PASS, 28 checks — files and page meet Stage 1 criteria (the real-model request is skipped without a key; no warnings on HTTPS); official `check_partner.mjs` confirms the console network can be called from other sites;
-- **live migration run on the public endpoints: BLOCKED** until the Render Blueprint services exist (see "Live demo" above); the desks are not reachable at their production hostnames yet.
+Live evidence (public HTTPS endpoints, fresh browser profile, logged out):
+
+- **five-pack browser run on the public endpoints** (Chrome 159; console on GitHub Pages, TargetSuite and notary on Render): **70 of 70 steps**, zero console errors — all five packs finalised, 5 proof reports, consent and popup cancel paths, and live ES256 attestations verified in the browser and independently in Node (10 notary requests: `/api/notarise` and `/api/public-key`); see `product-browser-test-live.json` and `screenshots-live/`;
+- **notary live check** (`tools/notary-live-test.mjs` against `https://switchproof-notary.onrender.com`): **11 of 11** — health, public key, attestation, CORS for the console origin, WebCrypto ES256, digest recompute, 64-byte signature encoding, `/api/verify`, tampered count rejected, disallowed origin refused with 403, oversized body rejected with 413; the `keyId` matches the persistent production key generated locally;
+- **official `check_site.mjs` on the live console**: PASS, 28 checks — files and page meet Stage 1 criteria (the real-model request is skipped without a key; no warnings on HTTPS);
+- **official `check_partner.mjs`**: OK for the console network (`switchproof`) and for both desk networks called from `https://loki-msk.github.io` (SourceSuite: `describe_source`, `export_batch`; TargetSuite: `get_import_rules`, `stage_import`, `finalise_import`).
+
+Pinned githack copies were tried as an interim desk host and rejected: in a fresh browser, githack's top-level popup lands on its "External Content Notice" instead of TargetSuite's confirmation window. They are not part of the live demo.
 
 Local evidence (loopback servers, fresh browser profiles):
 
@@ -136,12 +142,10 @@ Local evidence (loopback servers, fresh browser profiles):
 - five-pack browser run, Chrome, production build served under `/switchproof/`: 70 of 70 steps (consent and popup cancel paths, mapping, exclusions, validation, staging, verification, finalisation, notary consent cancel, signed attestation verified independently in Node, proof report contents, zero console errors);
 - five-pack browser run, Edge (recorded before the assistant files were added): 70 of 70 steps;
 - unreachable-notary run: 70 of 70 steps, local proof intact, failure reason shown, report labelled "No notary signature is attached";
-- notary live check in Production mode on a custom `PORT` with a persistent P-256 key and `https://loki-msk.github.io` as the only allowed origin: 11 of 11 checks;
+- notary live check in Production mode on a custom `PORT` with a persistent P-256 key and `https://loki-msk.github.io` as the only allowed origin, before the Render deployment: 11 of 11 checks;
 - official `check_site.mjs` on the local production build: PASS (28 checks; the real-model request is skipped without a key, and the only warning is that the local site uses HTTP);
 - `check_partner.mjs`: the console network and both desk networks can be called from other sites.
 
-Live-deployment evidence is added to `docs/evidence/` after the public endpoints are verified.
-
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE). **Privacy:** [PRIVACY.md](PRIVACY.md). **Contact:** open an issue at https://github.com/loki-msk/switchproof/issues.
