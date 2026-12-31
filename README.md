@@ -8,6 +8,8 @@ Built for the **Cognizant Open Agentic Web Challenge 2027**.
 
 > Status (31 December 2026): live on free plans with no payment card — console, two demo desks and the optional notary are deployed and the live five-pack browser run passed 70 of 70 steps. Deployment notes are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). All data is synthetic and the demo platforms are fictional.
 
+![SwitchProof console home with all five packs finalised](docs/evidence/screenshots-live/product-home-final.png)
+
 ## Live demo
 
 Live on 31 December 2026, on free plans with no payment card:
@@ -101,10 +103,15 @@ npm ci
 npm test                                      # shared engine: 24 tests
 dotnet test notary\SwitchProof.Notary.sln     # notary: 64 tests
 
+# One-time: clone the official toolkit (https://github.com/cognizant-ai-labs/agentic-web)
+# and point AGENTIC_WEB at its folder, for example:
+#   git clone https://github.com/cognizant-ai-labs/agentic-web C:\tools\agentic-web
+#   $env:AGENTIC_WEB = "C:\tools\agentic-web"
+
 # Terminal 1: SourceSuite on http://127.0.0.1:8091/
-node C:\Users\lokes\AppData\Local\Temp\opencode\agentic-web\skills\agentify-website\scripts\serve_site.mjs desks\source --port 8091 --host 127.0.0.1
+node "$env:AGENTIC_WEB\skills\agentify-website\scripts\serve_site.mjs" desks\source --port 8091 --host 127.0.0.1
 # Terminal 2: TargetSuite on http://127.0.0.1:8092/
-node C:\Users\lokes\AppData\Local\Temp\opencode\agentic-web\skills\agentify-website\scripts\serve_site.mjs desks\target --port 8092 --host 127.0.0.1
+node "$env:AGENTIC_WEB\skills\agentify-website\scripts\serve_site.mjs" desks\target --port 8092 --host 127.0.0.1
 # Terminal 3: notary on http://127.0.0.1:8093/ (Development profile)
 dotnet run --project notary\SwitchProof.Notary.Api --launch-profile http
 # Terminal 4: console on http://127.0.0.1:5173/
@@ -118,7 +125,7 @@ Verification helpers:
 - `node tools\product-browser-test.mjs` — headless Chrome run through all five packs (set `UI_URL`, `NOTARY_URL`, `TARGET_ORIGIN`, `PRODUCT_NOTARY_MODE=down` for the unreachable-notary path, `CHROME_PATH`/`CDP_PORT`/`PRODUCT_RESULT` as needed);
 - `node tools\notary-live-test.mjs` — live notary checks (set `NOTARY_URL`, `NOTARY_RESULT`);
 - `node tools\local-site-server.mjs logs\local-site --port 8080` — serves the built UI under `/switchproof/` with `Access-Control-Allow-Origin: *` for official conformance checks;
-- official checks: `conformance\check_site.mjs <url>` and `skills\agentify-website\scripts\check_partner.mjs <network url> [--origin <origin>]` from the agentic-web toolkit.
+- official checks from the agentic-web toolkit: `node conformance\check_site.mjs https://loki-msk.github.io/switchproof/` and `node skills\agentify-website\scripts\check_partner.mjs https://loki-msk.github.io/switchproof/switchproof --origin https://loki-msk.github.io`.
 
 Deployment, hostname fallbacks and live verification commands are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Design notes are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
@@ -145,6 +152,12 @@ Local evidence (loopback servers, fresh browser profiles):
 - notary live check in Production mode on a custom `PORT` with a persistent P-256 key and `https://loki-msk.github.io` as the only allowed origin, before the Render deployment: 11 of 11 checks;
 - official `check_site.mjs` on the local production build: PASS (28 checks; the real-model request is skipped without a key, and the only warning is that the local site uses HTTP);
 - `check_partner.mjs`: the console network and both desk networks can be called from other sites.
+
+## Cost to run
+
+- **Live demo (judges and visitors):** free. GitHub Pages hosts the console, and Render's free plan hosts the two static desks and the notary. No payment card was added, the current bill is $0, and no account, AI key or payment is needed to run the demo.
+- **Local development:** free tools only — Node.js, the .NET 10 SDK, a modern browser and the official `agentic-web` toolkit. There are no paid APIs or paid datasets; all records are synthetic.
+- **Optional assistant:** if a visitor chooses to use it, they supply their own AI provider key; the key is sent only to the provider or router selected in the assistant settings.
 
 ## License
 
