@@ -5,6 +5,14 @@ using SwitchProof.Notary.Core;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Hosts such as Render set PORT and expect the service to listen on it. Local launch
+// profiles and tests do not set PORT, so their configured URLs stay in effect.
+var port = Environment.GetEnvironmentVariable("PORT");
+if (int.TryParse(port, NumberStyles.None, CultureInfo.InvariantCulture, out var parsedPort) && parsedPort is > 0 and <= 65535)
+{
+    builder.WebHost.UseUrls($"http://0.0.0.0:{parsedPort}");
+}
+
 // Requests are tiny; stop oversized bodies before they reach an endpoint.
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 64 * 1024);
 

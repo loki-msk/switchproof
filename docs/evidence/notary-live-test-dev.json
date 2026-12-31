@@ -1,0 +1,108 @@
+{
+  "base": "http://127.0.0.1:8093",
+  "consoleOrigin": "https://loki-msk.github.io",
+  "ranAt": "2026-12-31T16:18:30.991Z",
+  "passed": 11,
+  "total": 11,
+  "results": [
+    {
+      "ok": true,
+      "step": "health",
+      "detail": {
+        "ok": true,
+        "service": "switchproof-notary",
+        "version": "1.0.0",
+        "algorithm": "ES256",
+        "keyId": "sp-DfB4YtI-SZTcOuV0611yrokAJsOni5VuBJ0WVpDHz18",
+        "time": "2026-12-31T16:18:30Z"
+      }
+    },
+    {
+      "ok": true,
+      "step": "public key is public P-256 material",
+      "detail": {
+        "keyId": "sp-DfB4YtI-SZTcOuV0611yrokAJsOni5VuBJ0WVpDHz18",
+        "jwk": {
+          "kty": "EC",
+          "crv": "P-256",
+          "x": "SueBwPueJNl-orOduzwaxu7w1ffH772OpczbWCO4pbE",
+          "y": "S-QvXRmfRugQK_X-XkqOh7gXvk_bwFtKktjVk3eE1F4"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "step": "notarise returns an attestation",
+      "detail": {
+        "status": 200,
+        "cors": "https://loki-msk.github.io",
+        "keyId": "sp-DfB4YtI-SZTcOuV0611yrokAJsOni5VuBJ0WVpDHz18",
+        "issuedAt": "2026-12-31T16:18:30Z"
+      }
+    },
+    {
+      "ok": true,
+      "step": "CORS allow-origin names the calling console",
+      "detail": {
+        "allowOrigin": "https://loki-msk.github.io"
+      }
+    },
+    {
+      "ok": true,
+      "step": "WebCrypto verifies the signature over canonical signing body",
+      "detail": {
+        "ok": true,
+        "reason": null
+      }
+    },
+    {
+      "ok": true,
+      "step": "statement digest recomputes",
+      "detail": "39ccbca8ca478c7186f23bea0781bd19631d00f7ff6f06e49de2d756bc4d50e6"
+    },
+    {
+      "ok": true,
+      "step": "signature is canonical base64url (64 raw bytes)",
+      "detail": {
+        "bytes": 64
+      }
+    },
+    {
+      "ok": true,
+      "step": "server /api/verify accepts the attestation",
+      "detail": {
+        "ok": true,
+        "valid": true,
+        "reason": null,
+        "keyId": "sp-DfB4YtI-SZTcOuV0611yrokAJsOni5VuBJ0WVpDHz18",
+        "statementDigest": "39ccbca8ca478c7186f23bea0781bd19631d00f7ff6f06e49de2d756bc4d50e6"
+      }
+    },
+    {
+      "ok": true,
+      "step": "tampered count is rejected",
+      "detail": {
+        "ok": true,
+        "valid": false,
+        "reason": "statement_digest_mismatch",
+        "keyId": "sp-DfB4YtI-SZTcOuV0611yrokAJsOni5VuBJ0WVpDHz18",
+        "statementDigest": "d6988b0b4e571295f1ef55bb21ebcecfedd64bbc5183a84cc416a89cfff54793"
+      }
+    },
+    {
+      "ok": true,
+      "step": "disallowed origin is refused without CORS access",
+      "detail": {
+        "status": 403,
+        "cors": null
+      }
+    },
+    {
+      "ok": true,
+      "step": "oversized body is rejected",
+      "detail": {
+        "status": 413
+      }
+    }
+  ]
+}

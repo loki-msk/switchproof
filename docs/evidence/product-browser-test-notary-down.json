@@ -1,0 +1,1006 @@
+{
+  "label": "dev-notary-down",
+  "startedAt": "2026-12-30T05:42:42.485Z",
+  "browser": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "uiUrl": "http://127.0.0.1:5173/",
+  "targetOrigin": "http://127.0.0.1:8092",
+  "steps": [
+    {
+      "name": "home: console loads with five packs",
+      "ok": true,
+      "ms": 909,
+      "detail": {
+        "title": "SwitchProof — proof before go-live",
+        "h1": "Move the data. Keep the proof.",
+        "packs": [
+          {
+            "id": "support",
+            "name": "Support desk",
+            "status": "Not started"
+          },
+          {
+            "id": "crm",
+            "name": "CRM",
+            "status": "Not started"
+          },
+          {
+            "id": "invoicing",
+            "name": "Invoicing",
+            "status": "Not started"
+          },
+          {
+            "id": "projects",
+            "name": "Projects & tasks",
+            "status": "Not started"
+          },
+          {
+            "id": "ecommerce",
+            "name": "E-commerce catalog",
+            "status": "Not started"
+          }
+        ],
+        "overlays": 0,
+        "logEmpty": true
+      }
+    },
+    {
+      "name": "consent: read actions gated until each origin is allowed",
+      "ok": true,
+      "ms": 131,
+      "detail": {
+        "before": {
+          "readBothDisabled": true,
+          "readSourceDisabled": true,
+          "readTargetDisabled": true,
+          "logEmpty": true
+        },
+        "partial": {
+          "readBothDisabled": true,
+          "readSourceDisabled": false,
+          "readTargetDisabled": true,
+          "logEmpty": true
+        },
+        "bothUnlocked": true
+      }
+    },
+    {
+      "name": "support: select pack",
+      "ok": true,
+      "ms": 1,
+      "detail": "Support desk"
+    },
+    {
+      "name": "support: read both desks",
+      "ok": true,
+      "ms": 460,
+      "detail": {
+        "source": "SourceSuite · batch SUP-001",
+        "rules": [
+          "SourceSuite · batch SUP-001",
+          "TargetSuite · Support desk rules"
+        ],
+        "counts": [
+          "3\ncustomers",
+          "4\ntickets",
+          "Customers\n· 3 fields",
+          "Tickets\n· 9 fields"
+        ],
+        "rulesRead": true
+      }
+    },
+    {
+      "name": "support: map free-text value and confirm",
+      "ok": true,
+      "ms": 175,
+      "detail": {
+        "selected": "pending",
+        "badge": "Mapping v2 confirmed"
+      }
+    },
+    {
+      "name": "support: exclude T-1003 with recorded reason",
+      "ok": true,
+      "ms": 50,
+      "detail": "Attachment content missing in source - migrate after restoring the file"
+    },
+    {
+      "name": "support: validation passes with named exclusions",
+      "ok": true,
+      "ms": 25,
+      "detail": {
+        "metrics": [
+          "TARGET RECORDS | 6 | after exclusions",
+          "RECORDS VERIFIED | 6 | of 6 included",
+          "OPEN ISSUES | 0 | on 0 records",
+          "EXCLUDED | 1 | with recorded reasons"
+        ],
+        "excluded": [
+          "tickets:T-1003Invoice PDF missing |  | Attachment content missing in source - migrate after restoring the file |  | Restore"
+        ],
+        "verifiedCallout": "All 6 included records pass TargetSuite’s rules.\n\nNo open exceptions. You can stage this plan on TargetSuite in step 4. Excluded records stay behind in the source."
+      }
+    },
+    {
+      "name": "support: cancel in SwitchProof dialog sends nothing",
+      "ok": true,
+      "ms": 84,
+      "detail": {
+        "dialogText": "Open TargetSuite (demo platform)'s own window\n\nSwitchProof is about to ask TargetSuite (demo platform) on 127.0.0.1:8092 to continue. TargetSuite (demo platform) opens its own window where you check the exact details and confirm or cancel. Nothing is written until you confirm there.\n\nOpen TargetSuite (demo platform) window\nCancel - send nothing",
+        "popups": 0
+      }
+    },
+    {
+      "name": "support: cancel inside TargetSuite window refused",
+      "ok": true,
+      "ms": 1154,
+      "detail": {
+        "cancelSeen": true,
+        "after": "TargetSuite (demo platform) — synthetic data only\nCancelled\n\nNothing was staged on TargetSuite.\n\nYou can close this window. The SwitchProof console has received the receipt."
+      }
+    },
+    {
+      "name": "support: stage with TargetSuite own-window confirmation",
+      "ok": true,
+      "ms": 1057,
+      "detail": "Staged on TargetSuite (demo) |  | Staged on TargetSuite (demo). Not live yet. |  | RECORDS STAGED | 6 | MAPPING VERSION | v2 | IDEMPOTENT REPLAY | No — first write | BATCH DIGEST | 0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64 | IDEMPOTENCY KEY | stage:SUP-001:v2:0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64 |  | Staged records are not live. They become live only after verification, your approval and a separate finalisation confirmed in TargetSuite’s window."
+    },
+    {
+      "name": "support: verification receipt matches staged digest",
+      "ok": true,
+      "ms": 3,
+      "detail": {
+        "badge": "Awaiting your approval",
+        "text": "Verification receipt passed |  | 6 of 6 staged records verified · 0 exceptions |  | PACK / BATCH | support · SUP-001 | MAPPING VERSION | v2 | VERIFIED | true | EXCEPTIONS | 0 | STAGED DIGEST | 0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64 |  | This receipt is a browser-local consistency check: it confirms the validation passed and the staged count and digest returned by TargetSuite match the plan SwitchProof computed. It is not a server signature."
+      }
+    },
+    {
+      "name": "support: approve and finalise",
+      "ok": true,
+      "ms": 1164,
+      "detail": "MIGRATION COMPLETE · SYNTHETIC DEMO |  | 6 support desk records are live on TargetSuite (demo) |  | Finalised on TargetSuite (demo). The synthetic records are now live on TargetSuite."
+    },
+    {
+      "name": "support: cancel in notary consent dialog sends nothing",
+      "ok": true,
+      "ms": 410,
+      "detail": {
+        "canceled": true,
+        "requests": 0,
+        "text": "Send receipt metadata to the notary? |  | SwitchProof will contact SwitchProof notary at http://127.0.0.1:8094 with POST /api/notarise. Only these receipt fields are sent. No record content, customer details, ticket text or order lines leave this page. |  | Pack support · batch SUP-001 · mapping v2 | Staged digest 0117493a010b18e2… and finalisation receipt d66d9e2693b0c5c9… (both full 64-character"
+      }
+    },
+    {
+      "name": "support: notarise receipt metadata and verify attestation in browser",
+      "ok": true,
+      "ms": 986,
+      "detail": {
+        "mode": "down",
+        "status": "Not notarised",
+        "reason": "The notary could not be reached from this browser. It may be waking up, offline, or blocking this origin. Your proof report is unchanged; try again in a minute.",
+        "requests": [
+          "/api/notarise"
+        ],
+        "screenshot": "product-support-notary-down.png"
+      }
+    },
+    {
+      "name": "support: download proof report JSON",
+      "ok": true,
+      "ms": 1051,
+      "detail": {
+        "file": "switchproof-proof-support-SUP-001-d66d9e26.json",
+        "finalisationReceipt": "d66d9e2693b0c5c9713878c3b7112683efad54e0c58cbd1db5f03a8569970b6b",
+        "excludedCount": 1,
+        "notarised": false
+      }
+    },
+    {
+      "name": "support: finalised status and screenshot",
+      "ok": true,
+      "ms": 831,
+      "detail": {
+        "cardStatus": "Finalised",
+        "screenshot": "product-support-final.png"
+      }
+    },
+    {
+      "name": "crm: select pack",
+      "ok": true,
+      "ms": 160,
+      "detail": "CRM"
+    },
+    {
+      "name": "crm: read both desks",
+      "ok": true,
+      "ms": 998,
+      "detail": {
+        "source": "SourceSuite · batch CRM-001",
+        "rules": [
+          "SourceSuite · batch CRM-001",
+          "TargetSuite · CRM rules"
+        ],
+        "counts": [
+          "2\nowners",
+          "3\ncompanies",
+          "4\ncontacts",
+          "5\ndeals",
+          "Owners\n· 3 fields",
+          "Companies\n· 4 fields",
+          "Contacts\n· 5 fields",
+          "Deals\n· 8 fields"
+        ],
+        "rulesRead": true
+      }
+    },
+    {
+      "name": "crm: map free-text value and confirm",
+      "ok": true,
+      "ms": 257,
+      "detail": {
+        "selected": "negotiation",
+        "badge": "Mapping v2 confirmed"
+      }
+    },
+    {
+      "name": "crm: exclude D-04 with recorded reason",
+      "ok": true,
+      "ms": 160,
+      "detail": "Source value not accepted by destination rules - migrate after correction"
+    },
+    {
+      "name": "crm: validation passes with named exclusions",
+      "ok": true,
+      "ms": 20,
+      "detail": {
+        "metrics": [
+          "TARGET RECORDS | 13 | after exclusions",
+          "RECORDS VERIFIED | 13 | of 13 included",
+          "OPEN ISSUES | 0 | on 0 records",
+          "EXCLUDED | 1 | with recorded reasons"
+        ],
+        "excluded": [
+          "deals:D-04Orphan account deal |  | Source value not accepted by destination rules - migrate after correction |  | Restore"
+        ],
+        "verifiedCallout": "All 13 included records pass TargetSuite’s rules.\n\nNo open exceptions. You can stage this plan on TargetSuite in step 4. Excluded records stay behind in the source."
+      }
+    },
+    {
+      "name": "crm: stage with TargetSuite own-window confirmation",
+      "ok": true,
+      "ms": 1045,
+      "detail": "Staged on TargetSuite (demo) |  | Staged on TargetSuite (demo). Not live yet. |  | RECORDS STAGED | 13 | MAPPING VERSION | v2 | IDEMPOTENT REPLAY | No — first write | BATCH DIGEST | 64498b234532ea7b16ce134ecd046c73b41bc7ed899d826d2e44489dc2fe7bbd | IDEMPOTENCY KEY | stage:CRM-001:v2:64498b234532ea7b16ce134ecd046c73b41bc7ed899d826d2e44489dc2fe7bbd |  | Staged records are not live. They become live only after verification, your approval and a separate finalisation confirmed in TargetSuite’s window"
+    },
+    {
+      "name": "crm: verification receipt matches staged digest",
+      "ok": true,
+      "ms": 3,
+      "detail": {
+        "badge": "Awaiting your approval",
+        "text": "Verification receipt passed |  | 13 of 13 staged records verified · 0 exceptions |  | PACK / BATCH | crm · CRM-001 | MAPPING VERSION | v2 | VERIFIED | true | EXCEPTIONS | 0 | STAGED DIGEST | 64498b234532ea7b16ce134ecd046c73b41bc7ed899d826d2e44489dc2fe7bbd |  | This receipt is a browser-local consistency check: it confirms the validation passed and the staged count and digest returned by TargetSuite match the plan SwitchProof computed. It is not a server signature."
+      }
+    },
+    {
+      "name": "crm: approve and finalise",
+      "ok": true,
+      "ms": 1189,
+      "detail": "MIGRATION COMPLETE · SYNTHETIC DEMO |  | 13 crm records are live on TargetSuite (demo) |  | Finalised on TargetSuite (demo). The synthetic records are now live on TargetSuite."
+    },
+    {
+      "name": "crm: cancel in notary consent dialog sends nothing",
+      "ok": true,
+      "ms": 415,
+      "detail": {
+        "canceled": true,
+        "requests": 0,
+        "text": "Send receipt metadata to the notary? |  | SwitchProof will contact SwitchProof notary at http://127.0.0.1:8094 with POST /api/notarise. Only these receipt fields are sent. No record content, customer details, ticket text or order lines leave this page. |  | Pack crm · batch CRM-001 · mapping v2 | Staged digest 64498b234532ea7b… and finalisation receipt 19f44670b8827c3b… (both full 64-character has"
+      }
+    },
+    {
+      "name": "crm: notarise receipt metadata and verify attestation in browser",
+      "ok": true,
+      "ms": 907,
+      "detail": {
+        "mode": "down",
+        "status": "Not notarised",
+        "reason": "The notary could not be reached from this browser. It may be waking up, offline, or blocking this origin. Your proof report is unchanged; try again in a minute.",
+        "requests": [
+          "/api/notarise"
+        ],
+        "screenshot": "product-crm-notary-down.png"
+      }
+    },
+    {
+      "name": "crm: download proof report JSON",
+      "ok": true,
+      "ms": 221,
+      "detail": {
+        "file": "switchproof-proof-crm-CRM-001-19f44670.json",
+        "finalisationReceipt": "19f44670b8827c3b6130699f0cffb1fa70bf345c7a585722a60f49a9cb47e7a9",
+        "excludedCount": 1,
+        "notarised": false
+      }
+    },
+    {
+      "name": "crm: finalised status and screenshot",
+      "ok": true,
+      "ms": 716,
+      "detail": {
+        "cardStatus": "Finalised",
+        "screenshot": "product-crm-final.png"
+      }
+    },
+    {
+      "name": "invoicing: select pack",
+      "ok": true,
+      "ms": 93,
+      "detail": "Invoicing"
+    },
+    {
+      "name": "invoicing: read both desks",
+      "ok": true,
+      "ms": 725,
+      "detail": {
+        "source": "SourceSuite · batch INV-001",
+        "rules": [
+          "SourceSuite · batch INV-001",
+          "TargetSuite · Invoicing rules"
+        ],
+        "counts": [
+          "3\ncustomers",
+          "3\ntaxCodes",
+          "4\ninvoices",
+          "5\ninvoiceLines",
+          "Customers\n· 3 fields",
+          "Tax codes\n· 4 fields",
+          "Invoices\n· 9 fields",
+          "Invoice lines\n· 7 fields"
+        ],
+        "rulesRead": true
+      }
+    },
+    {
+      "name": "invoicing: map free-text value and confirm",
+      "ok": true,
+      "ms": 190,
+      "detail": {
+        "selected": "sent",
+        "badge": "Mapping v2 confirmed"
+      }
+    },
+    {
+      "name": "invoicing: exclude INV-1003 with recorded reason",
+      "ok": true,
+      "ms": 174,
+      "detail": "Invoice total does not match its lines and tax - migrate after correction"
+    },
+    {
+      "name": "invoicing: exclude INV-1004 with recorded reason",
+      "ok": true,
+      "ms": 175,
+      "detail": "Duplicate value conflicts with destination uniqueness - migrate after cleanup"
+    },
+    {
+      "name": "invoicing: validation passes with named exclusions",
+      "ok": true,
+      "ms": 20,
+      "detail": {
+        "metrics": [
+          "TARGET RECORDS | 10 | after exclusions",
+          "RECORDS VERIFIED | 10 | of 10 included",
+          "OPEN ISSUES | 0 | on 0 records",
+          "EXCLUDED | 5 | with recorded reasons"
+        ],
+        "excluded": [
+          "invoices:INV-1003INV-2026-003 |  | Invoice total does not match its lines and tax - migrate after correction |  | Restore",
+          "invoices:INV-1004INV-2026-002 |  | Duplicate value conflicts with destination uniqueness - migrate after cleanup |  | Restore",
+          "invoiceLines:IL-03IL-03 |  | Parent invoices INV-1003 was excluded |  | Automatic cascade",
+          "invoiceLines:IL-04IL-04 |  | Parent invoices INV-1004 was excluded |  | Automatic cascade",
+          "invoiceLines:IL-05IL-05 |  | Parent invoices INV-1004 was excluded |  | Automatic cascade"
+        ],
+        "verifiedCallout": "All 10 included records pass TargetSuite’s rules.\n\nNo open exceptions. You can stage this plan on TargetSuite in step 4. Excluded records stay behind in the source."
+      }
+    },
+    {
+      "name": "invoicing: stage with TargetSuite own-window confirmation",
+      "ok": true,
+      "ms": 1411,
+      "detail": "Staged on TargetSuite (demo) |  | Staged on TargetSuite (demo). Not live yet. |  | RECORDS STAGED | 10 | MAPPING VERSION | v2 | IDEMPOTENT REPLAY | No — first write | BATCH DIGEST | f627a1aa3af4255effda5a479c78463379f3a51b582b17cbd56035a5c234f5fc | IDEMPOTENCY KEY | stage:INV-001:v2:f627a1aa3af4255effda5a479c78463379f3a51b582b17cbd56035a5c234f5fc |  | Staged records are not live. They become live only after verification, your approval and a separate finalisation confirmed in TargetSuite’s window"
+    },
+    {
+      "name": "invoicing: verification receipt matches staged digest",
+      "ok": true,
+      "ms": 3,
+      "detail": {
+        "badge": "Awaiting your approval",
+        "text": "Verification receipt passed |  | 10 of 10 staged records verified · 0 exceptions |  | PACK / BATCH | invoicing · INV-001 | MAPPING VERSION | v2 | VERIFIED | true | EXCEPTIONS | 0 | STAGED DIGEST | f627a1aa3af4255effda5a479c78463379f3a51b582b17cbd56035a5c234f5fc |  | This receipt is a browser-local consistency check: it confirms the validation passed and the staged count and digest returned by TargetSuite match the plan SwitchProof computed. It is not a server signature."
+      }
+    },
+    {
+      "name": "invoicing: approve and finalise",
+      "ok": true,
+      "ms": 1411,
+      "detail": "MIGRATION COMPLETE · SYNTHETIC DEMO |  | 10 invoicing records are live on TargetSuite (demo) |  | Finalised on TargetSuite (demo). The synthetic records are now live on TargetSuite."
+    },
+    {
+      "name": "invoicing: cancel in notary consent dialog sends nothing",
+      "ok": true,
+      "ms": 407,
+      "detail": {
+        "canceled": true,
+        "requests": 0,
+        "text": "Send receipt metadata to the notary? |  | SwitchProof will contact SwitchProof notary at http://127.0.0.1:8094 with POST /api/notarise. Only these receipt fields are sent. No record content, customer details, ticket text or order lines leave this page. |  | Pack invoicing · batch INV-001 · mapping v2 | Staged digest f627a1aa3af4255e… and finalisation receipt 73dd9f655e552751… (both full 64-charact"
+      }
+    },
+    {
+      "name": "invoicing: notarise receipt metadata and verify attestation in browser",
+      "ok": true,
+      "ms": 907,
+      "detail": {
+        "mode": "down",
+        "status": "Not notarised",
+        "reason": "The notary could not be reached from this browser. It may be waking up, offline, or blocking this origin. Your proof report is unchanged; try again in a minute.",
+        "requests": [
+          "/api/notarise"
+        ],
+        "screenshot": "product-invoicing-notary-down.png"
+      }
+    },
+    {
+      "name": "invoicing: download proof report JSON",
+      "ok": true,
+      "ms": 216,
+      "detail": {
+        "file": "switchproof-proof-invoicing-INV-001-73dd9f65.json",
+        "finalisationReceipt": "73dd9f655e552751ba78bdd0465b36215c8e513a4df485e8753c80df2dc9019d",
+        "excludedCount": 5,
+        "notarised": false
+      }
+    },
+    {
+      "name": "invoicing: finalised status and screenshot",
+      "ok": true,
+      "ms": 712,
+      "detail": {
+        "cardStatus": "Finalised",
+        "screenshot": "product-invoicing-final.png"
+      }
+    },
+    {
+      "name": "projects: select pack",
+      "ok": true,
+      "ms": 70,
+      "detail": "Projects & tasks"
+    },
+    {
+      "name": "projects: read both desks",
+      "ok": true,
+      "ms": 438,
+      "detail": {
+        "source": "SourceSuite · batch PRJ-001",
+        "rules": [
+          "SourceSuite · batch PRJ-001",
+          "TargetSuite · Projects & tasks rules"
+        ],
+        "counts": [
+          "3\nassignees",
+          "2\nprojects",
+          "5\ntasks",
+          "Assignees\n· 3 fields",
+          "Projects\n· 5 fields",
+          "Tasks\n· 8 fields"
+        ],
+        "rulesRead": true
+      }
+    },
+    {
+      "name": "projects: map free-text value and confirm",
+      "ok": true,
+      "ms": 158,
+      "detail": {
+        "selected": "blocked",
+        "badge": "Mapping v2 confirmed"
+      }
+    },
+    {
+      "name": "projects: exclude PT-04 with recorded reason",
+      "ok": true,
+      "ms": 51,
+      "detail": "Referenced record missing from source export - migrate after restoring it"
+    },
+    {
+      "name": "projects: exclude PT-05 with recorded reason",
+      "ok": true,
+      "ms": 66,
+      "detail": "Referenced record missing from source export - migrate after restoring it"
+    },
+    {
+      "name": "projects: validation passes with named exclusions",
+      "ok": true,
+      "ms": 7,
+      "detail": {
+        "metrics": [
+          "TARGET RECORDS | 8 | after exclusions",
+          "RECORDS VERIFIED | 8 | of 8 included",
+          "OPEN ISSUES | 0 | on 0 records",
+          "EXCLUDED | 2 | with recorded reasons"
+        ],
+        "excluded": [
+          "tasks:PT-04Build welcome screens |  | Referenced record missing from source export - migrate after restoring it |  | Restore",
+          "tasks:PT-05Wire analytics events |  | Referenced record missing from source export - migrate after restoring it |  | Restore"
+        ],
+        "verifiedCallout": "All 8 included records pass TargetSuite’s rules.\n\nNo open exceptions. You can stage this plan on TargetSuite in step 4. Excluded records stay behind in the source."
+      }
+    },
+    {
+      "name": "projects: stage with TargetSuite own-window confirmation",
+      "ok": true,
+      "ms": 1050,
+      "detail": "Staged on TargetSuite (demo) |  | Staged on TargetSuite (demo). Not live yet. |  | RECORDS STAGED | 8 | MAPPING VERSION | v2 | IDEMPOTENT REPLAY | No — first write | BATCH DIGEST | 08ec174ba49591704ff7f46cbc76a497f7b7fe9838bc24ff606e763e1664945f | IDEMPOTENCY KEY | stage:PRJ-001:v2:08ec174ba49591704ff7f46cbc76a497f7b7fe9838bc24ff606e763e1664945f |  | Staged records are not live. They become live only after verification, your approval and a separate finalisation confirmed in TargetSuite’s window."
+    },
+    {
+      "name": "projects: verification receipt matches staged digest",
+      "ok": true,
+      "ms": 3,
+      "detail": {
+        "badge": "Awaiting your approval",
+        "text": "Verification receipt passed |  | 8 of 8 staged records verified · 0 exceptions |  | PACK / BATCH | projects · PRJ-001 | MAPPING VERSION | v2 | VERIFIED | true | EXCEPTIONS | 0 | STAGED DIGEST | 08ec174ba49591704ff7f46cbc76a497f7b7fe9838bc24ff606e763e1664945f |  | This receipt is a browser-local consistency check: it confirms the validation passed and the staged count and digest returned by TargetSuite match the plan SwitchProof computed. It is not a server signature."
+      }
+    },
+    {
+      "name": "projects: approve and finalise",
+      "ok": true,
+      "ms": 1159,
+      "detail": "MIGRATION COMPLETE · SYNTHETIC DEMO |  | 8 projects & tasks records are live on TargetSuite (demo) |  | Finalised on TargetSuite (demo). The synthetic records are now live on TargetSuite."
+    },
+    {
+      "name": "projects: cancel in notary consent dialog sends nothing",
+      "ok": true,
+      "ms": 390,
+      "detail": {
+        "canceled": true,
+        "requests": 0,
+        "text": "Send receipt metadata to the notary? |  | SwitchProof will contact SwitchProof notary at http://127.0.0.1:8094 with POST /api/notarise. Only these receipt fields are sent. No record content, customer details, ticket text or order lines leave this page. |  | Pack projects · batch PRJ-001 · mapping v2 | Staged digest 08ec174ba4959170… and finalisation receipt 5f32115c99c2e7cf… (both full 64-characte"
+      }
+    },
+    {
+      "name": "projects: notarise receipt metadata and verify attestation in browser",
+      "ok": true,
+      "ms": 917,
+      "detail": {
+        "mode": "down",
+        "status": "Not notarised",
+        "reason": "The notary could not be reached from this browser. It may be waking up, offline, or blocking this origin. Your proof report is unchanged; try again in a minute.",
+        "requests": [
+          "/api/notarise"
+        ],
+        "screenshot": "product-projects-notary-down.png"
+      }
+    },
+    {
+      "name": "projects: download proof report JSON",
+      "ok": true,
+      "ms": 214,
+      "detail": {
+        "file": "switchproof-proof-projects-PRJ-001-5f32115c.json",
+        "finalisationReceipt": "5f32115c99c2e7cfe3710166177cee3eaf52283e5a249d60067f541a78433fe1",
+        "excludedCount": 2,
+        "notarised": false
+      }
+    },
+    {
+      "name": "projects: finalised status and screenshot",
+      "ok": true,
+      "ms": 745,
+      "detail": {
+        "cardStatus": "Finalised",
+        "screenshot": "product-projects-final.png"
+      }
+    },
+    {
+      "name": "ecommerce: select pack",
+      "ok": true,
+      "ms": 69,
+      "detail": "E-commerce catalog"
+    },
+    {
+      "name": "ecommerce: read both desks",
+      "ok": true,
+      "ms": 451,
+      "detail": {
+        "source": "SourceSuite · batch ECM-001",
+        "rules": [
+          "SourceSuite · batch ECM-001",
+          "TargetSuite · E-commerce catalog rules"
+        ],
+        "counts": [
+          "3\ncategories",
+          "4\nproducts",
+          "5\nvariants",
+          "4\norders",
+          "4\norderLines",
+          "Categories\n· 3 fields",
+          "Products\n· 5 fields",
+          "Variants\n· 5 fields",
+          "Orders\n· 6 fields",
+          "Order lines\n· 6 fields"
+        ],
+        "rulesRead": true
+      }
+    },
+    {
+      "name": "ecommerce: map free-text value and confirm",
+      "ok": true,
+      "ms": 190,
+      "detail": {
+        "selected": "paid",
+        "badge": "Mapping v2 confirmed"
+      }
+    },
+    {
+      "name": "ecommerce: exclude V-02 with recorded reason",
+      "ok": true,
+      "ms": 80,
+      "detail": "Duplicate value conflicts with destination uniqueness - migrate after cleanup"
+    },
+    {
+      "name": "ecommerce: exclude V-05 with recorded reason",
+      "ok": true,
+      "ms": 70,
+      "detail": "Referenced record missing from source export - migrate after restoring it"
+    },
+    {
+      "name": "ecommerce: exclude O-04 with recorded reason",
+      "ok": true,
+      "ms": 59,
+      "detail": "Order total does not match its lines - migrate after correction"
+    },
+    {
+      "name": "ecommerce: validation passes with named exclusions",
+      "ok": true,
+      "ms": 18,
+      "detail": {
+        "metrics": [
+          "TARGET RECORDS | 16 | after exclusions",
+          "RECORDS VERIFIED | 16 | of 16 included",
+          "OPEN ISSUES | 0 | on 0 records",
+          "EXCLUDED | 4 | with recorded reasons"
+        ],
+        "excluded": [
+          "variants:V-02V-02 |  | Duplicate value conflicts with destination uniqueness - migrate after cleanup |  | Restore",
+          "variants:V-05V-05 |  | Referenced record missing from source export - migrate after restoring it |  | Restore",
+          "orders:O-04WEB-1004 |  | Order total does not match its lines - migrate after correction |  | Restore",
+          "orderLines:OL-04OL-04 |  | Parent orders O-04 was excluded |  | Automatic cascade"
+        ],
+        "verifiedCallout": "All 16 included records pass TargetSuite’s rules.\n\nNo open exceptions. You can stage this plan on TargetSuite in step 4. Excluded records stay behind in the source."
+      }
+    },
+    {
+      "name": "ecommerce: stage with TargetSuite own-window confirmation",
+      "ok": true,
+      "ms": 1090,
+      "detail": "Staged on TargetSuite (demo) |  | Staged on TargetSuite (demo). Not live yet. |  | RECORDS STAGED | 16 | MAPPING VERSION | v2 | IDEMPOTENT REPLAY | No — first write | BATCH DIGEST | df141cf656ecec414e49bf34283a88c01558285ebcc7b9e04744b35ea5aca730 | IDEMPOTENCY KEY | stage:ECM-001:v2:df141cf656ecec414e49bf34283a88c01558285ebcc7b9e04744b35ea5aca730 |  | Staged records are not live. They become live only after verification, your approval and a separate finalisation confirmed in TargetSuite’s window"
+    },
+    {
+      "name": "ecommerce: verification receipt matches staged digest",
+      "ok": true,
+      "ms": 4,
+      "detail": {
+        "badge": "Awaiting your approval",
+        "text": "Verification receipt passed |  | 16 of 16 staged records verified · 0 exceptions |  | PACK / BATCH | ecommerce · ECM-001 | MAPPING VERSION | v2 | VERIFIED | true | EXCEPTIONS | 0 | STAGED DIGEST | df141cf656ecec414e49bf34283a88c01558285ebcc7b9e04744b35ea5aca730 |  | This receipt is a browser-local consistency check: it confirms the validation passed and the staged count and digest returned by TargetSuite match the plan SwitchProof computed. It is not a server signature."
+      }
+    },
+    {
+      "name": "ecommerce: approve and finalise",
+      "ok": true,
+      "ms": 1197,
+      "detail": "MIGRATION COMPLETE · SYNTHETIC DEMO |  | 16 e-commerce catalog records are live on TargetSuite (demo) |  | Finalised on TargetSuite (demo). The synthetic records are now live on TargetSuite."
+    },
+    {
+      "name": "ecommerce: cancel in notary consent dialog sends nothing",
+      "ok": true,
+      "ms": 419,
+      "detail": {
+        "canceled": true,
+        "requests": 0,
+        "text": "Send receipt metadata to the notary? |  | SwitchProof will contact SwitchProof notary at http://127.0.0.1:8094 with POST /api/notarise. Only these receipt fields are sent. No record content, customer details, ticket text or order lines leave this page. |  | Pack ecommerce · batch ECM-001 · mapping v2 | Staged digest df141cf656ecec41… and finalisation receipt 47a5ca8d99b3706f… (both full 64-charact"
+      }
+    },
+    {
+      "name": "ecommerce: notarise receipt metadata and verify attestation in browser",
+      "ok": true,
+      "ms": 913,
+      "detail": {
+        "mode": "down",
+        "status": "Not notarised",
+        "reason": "The notary could not be reached from this browser. It may be waking up, offline, or blocking this origin. Your proof report is unchanged; try again in a minute.",
+        "requests": [
+          "/api/notarise"
+        ],
+        "screenshot": "product-ecommerce-notary-down.png"
+      }
+    },
+    {
+      "name": "ecommerce: download proof report JSON",
+      "ok": true,
+      "ms": 209,
+      "detail": {
+        "file": "switchproof-proof-ecommerce-ECM-001-47a5ca8d.json",
+        "finalisationReceipt": "47a5ca8d99b3706f956779135e26e2dcd84ad53debd82a639ae677e2d6389809",
+        "excludedCount": 4,
+        "notarised": false
+      }
+    },
+    {
+      "name": "ecommerce: finalised status and screenshot",
+      "ok": true,
+      "ms": 717,
+      "detail": {
+        "cardStatus": "Finalised",
+        "screenshot": "product-ecommerce-final.png"
+      }
+    },
+    {
+      "name": "final: all five packs finalised and activity log recorded",
+      "ok": true,
+      "ms": 2064,
+      "detail": {
+        "support": true,
+        "crm": true,
+        "invoicing": true,
+        "projects": true,
+        "ecommerce": true
+      }
+    },
+    {
+      "name": "no browser console errors",
+      "ok": true,
+      "ms": 0,
+      "detail": {
+        "expectedNetworkErrors": 0
+      }
+    }
+  ],
+  "packs": [
+    {
+      "packId": "support",
+      "name": "Support desk",
+      "startedAt": "2026-12-30T05:42:46.846Z",
+      "popups": [],
+      "stageReceipt": "Staged on TargetSuite (demo)\n\nStaged on TargetSuite (demo). Not live yet.\n\nRECORDS STAGED\n6\nMAPPING VERSION\nv2\nIDEMPOTENT REPLAY\nNo — first write\nBATCH DIGEST\n0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64\nIDEMPOTENCY KEY\nstage:SUP-001:v2:0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64\n\nStaged records are not live. They become live only after verification, your approval and a separate finalisation confirmed in TargetSuite’s window.",
+      "banner": "MIGRATION COMPLETE · SYNTHETIC DEMO\n\n6 support desk records are live on TargetSuite (demo)\n\nFinalised on TargetSuite (demo). The synthetic records are now live on TargetSuite.",
+      "finishedAt": "2026-12-30T05:42:54.333Z"
+    },
+    {
+      "packId": "crm",
+      "name": "CRM",
+      "startedAt": "2026-12-30T05:42:54.333Z",
+      "popups": [],
+      "stageReceipt": "Staged on TargetSuite (demo)\n\nStaged on TargetSuite (demo). Not live yet.\n\nRECORDS STAGED\n13\nMAPPING VERSION\nv2\nIDEMPOTENT REPLAY\nNo — first write\nBATCH DIGEST\n64498b234532ea7b16ce134ecd046c73b41bc7ed899d826d2e44489dc2fe7bbd\nIDEMPOTENCY KEY\nstage:CRM-001:v2:64498b234532ea7b16ce134ecd046c73b41bc7ed899d826d2e44489dc2fe7bbd\n\nStaged records are not live. They become live only after verification, your approval and a separate finalisation confirmed in TargetSuite’s window.",
+      "banner": "MIGRATION COMPLETE · SYNTHETIC DEMO\n\n13 crm records are live on TargetSuite (demo)\n\nFinalised on TargetSuite (demo). The synthetic records are now live on TargetSuite.",
+      "finishedAt": "2026-12-30T05:43:00.426Z"
+    },
+    {
+      "packId": "invoicing",
+      "name": "Invoicing",
+      "startedAt": "2026-12-30T05:43:00.426Z",
+      "popups": [],
+      "stageReceipt": "Staged on TargetSuite (demo)\n\nStaged on TargetSuite (demo). Not live yet.\n\nRECORDS STAGED\n10\nMAPPING VERSION\nv2\nIDEMPOTENT REPLAY\nNo — first write\nBATCH DIGEST\nf627a1aa3af4255effda5a479c78463379f3a51b582b17cbd56035a5c234f5fc\nIDEMPOTENCY KEY\nstage:INV-001:v2:f627a1aa3af4255effda5a479c78463379f3a51b582b17cbd56035a5c234f5fc\n\nStaged records are not live. They become live only after verification, your approval and a separate finalisation confirmed in TargetSuite’s window.",
+      "banner": "MIGRATION COMPLETE · SYNTHETIC DEMO\n\n10 invoicing records are live on TargetSuite (demo)\n\nFinalised on TargetSuite (demo). The synthetic records are now live on TargetSuite.",
+      "finishedAt": "2026-12-30T05:43:06.871Z"
+    },
+    {
+      "packId": "projects",
+      "name": "Projects & tasks",
+      "startedAt": "2026-12-30T05:43:06.871Z",
+      "popups": [],
+      "stageReceipt": "Staged on TargetSuite (demo)\n\nStaged on TargetSuite (demo). Not live yet.\n\nRECORDS STAGED\n8\nMAPPING VERSION\nv2\nIDEMPOTENT REPLAY\nNo — first write\nBATCH DIGEST\n08ec174ba49591704ff7f46cbc76a497f7b7fe9838bc24ff606e763e1664945f\nIDEMPOTENCY KEY\nstage:PRJ-001:v2:08ec174ba49591704ff7f46cbc76a497f7b7fe9838bc24ff606e763e1664945f\n\nStaged records are not live. They become live only after verification, your approval and a separate finalisation confirmed in TargetSuite’s window.",
+      "banner": "MIGRATION COMPLETE · SYNTHETIC DEMO\n\n8 projects & tasks records are live on TargetSuite (demo)\n\nFinalised on TargetSuite (demo). The synthetic records are now live on TargetSuite.",
+      "finishedAt": "2026-12-30T05:43:12.140Z"
+    },
+    {
+      "packId": "ecommerce",
+      "name": "E-commerce catalog",
+      "startedAt": "2026-12-30T05:43:12.140Z",
+      "popups": [],
+      "stageReceipt": "Staged on TargetSuite (demo)\n\nStaged on TargetSuite (demo). Not live yet.\n\nRECORDS STAGED\n16\nMAPPING VERSION\nv2\nIDEMPOTENT REPLAY\nNo — first write\nBATCH DIGEST\ndf141cf656ecec414e49bf34283a88c01558285ebcc7b9e04744b35ea5aca730\nIDEMPOTENCY KEY\nstage:ECM-001:v2:df141cf656ecec414e49bf34283a88c01558285ebcc7b9e04744b35ea5aca730\n\nStaged records are not live. They become live only after verification, your approval and a separate finalisation confirmed in TargetSuite’s window.",
+      "banner": "MIGRATION COMPLETE · SYNTHETIC DEMO\n\n16 e-commerce catalog records are live on TargetSuite (demo)\n\nFinalised on TargetSuite (demo). The synthetic records are now live on TargetSuite.",
+      "finishedAt": "2026-12-30T05:43:17.628Z"
+    }
+  ],
+  "popupObservations": [
+    {
+      "pack": "support",
+      "action": "stage_import_cancel",
+      "before": "TargetSuite (demo platform) — synthetic data only\nStage Support desk batch SUP-001 (mapping v2)?\n\nRequested by the SwitchProof console on 127.0.0.1:5173. Nothing happens until you confirm here.\n\n6 synthetic records will be staged on TargetSuite (demo): 3 customers, 3 tickets.\n\nIdempotency key: stage:SUP-001:v2:0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64\n\nBatch digest: 0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64\n\nStaging does not make the records live. Nothing changes until a separate finalisation.\n\nSynthetic demo import. No real customer data is involved.\n\nStage 6 synthetic records\nCancel",
+      "after": "TargetSuite (demo platform) — synthetic data only\nCancelled\n\nNothing was staged on TargetSuite.\n\nYou can close this window. The SwitchProof console has received the receipt."
+    },
+    {
+      "pack": "support",
+      "action": "stage_import",
+      "dialogText": "Open TargetSuite (demo platform)'s own window\n\nSwitchProof is about to ask TargetSuite (demo platform) on 127.0.0.1:8092 to continue. TargetSuite (demo platform) opens its own window where you check the exact details and confirm or cancel. Nothing is written until you confirm there.\n\nOpen TargetSuite (demo platform) window\nCancel - send nothing",
+      "confirmLabel": "Stage 6 synthetic records",
+      "popupHeading": "Stage Support desk batch SUP-001 (mapping v2)?",
+      "before": "TargetSuite (demo platform) — synthetic data only\nStage Support desk batch SUP-001 (mapping v2)?\n\nRequested by the SwitchProof console on 127.0.0.1:5173. Nothing happens until you confirm here.\n\n6 synthetic records will be staged on TargetSuite (demo): 3 customers, 3 tickets.\n\nIdempotency key: stage:SUP-001:v2:0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64\n\nBatch digest: 0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64\n\nStaging does not make the records live. Nothing changes until a separate finalisation.\n\nSynthetic demo import. No real customer data is involved.\n\nStage 6 synthetic records\nCancel",
+      "after": "TargetSuite (demo platform) — synthetic data only\nStaged on TargetSuite (demo)\n\n6 synthetic records are staged. Nothing is live yet.\n\nPack support, batch SUP-001, mapping v2.\n\nStaged digest: 0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64\n\nReturning the receipt to the SwitchProof console…\n\nYou can close this window. The SwitchProof console has received the receipt."
+    },
+    {
+      "pack": "support",
+      "action": "finalise_import",
+      "dialogText": "Open TargetSuite (demo platform)'s own window\n\nSwitchProof is about to ask TargetSuite (demo platform) on 127.0.0.1:8092 to continue. TargetSuite (demo platform) opens its own window where you check the exact details and confirm or cancel. Nothing is written until you confirm there.\n\nOpen TargetSuite (demo platform) window\nCancel - send nothing",
+      "confirmLabel": "Finalise 6 synthetic records",
+      "popupHeading": "Finalise Support desk batch SUP-001 (mapping v2)?",
+      "before": "TargetSuite (demo platform) — synthetic data only\nFinalise Support desk batch SUP-001 (mapping v2)?\n\nRequested by the SwitchProof console on 127.0.0.1:5173. Nothing happens until you confirm here.\n\n6 synthetic records are staged on TargetSuite (demo).\n\nA passing verification receipt was supplied: all staged records verified, no exceptions.\n\nStaged digest: 0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64\n\nFinalising makes these synthetic records live on TargetSuite (demo). This cannot be undone from the demo.\n\nSynthetic demo import. Nothing leaves this browser.\n\nFinalise 6 synthetic records\nCancel",
+      "after": "TargetSuite (demo platform) — synthetic data only\nFinalised on TargetSuite (demo)\n\n6 synthetic records are now live on TargetSuite (demo).\n\nPack support, batch SUP-001, mapping v2.\n\nStaged digest: 0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64\n\nFinalisation receipt: d66d9e2693b0c5c9713878c3b7112683efad54e0c58cbd1db5f03a8569970b6b\n\nYou can close this window. The SwitchProof console has received the receipt."
+    },
+    {
+      "pack": "crm",
+      "action": "stage_import",
+      "dialogText": "Open TargetSuite (demo platform)'s own window\n\nSwitchProof is about to ask TargetSuite (demo platform) on 127.0.0.1:8092 to continue. TargetSuite (demo platform) opens its own window where you check the exact details and confirm or cancel. Nothing is written until you confirm there.\n\nOpen TargetSuite (demo platform) window\nCancel - send nothing",
+      "confirmLabel": "Stage 13 synthetic records",
+      "popupHeading": "Stage CRM batch CRM-001 (mapping v2)?",
+      "before": "TargetSuite (demo platform) — synthetic data only\nStage CRM batch CRM-001 (mapping v2)?\n\nRequested by the SwitchProof console on 127.0.0.1:5173. Nothing happens until you confirm here.\n\n13 synthetic records will be staged on TargetSuite (demo): 2 owners, 3 companies, 4 contacts, 4 deals.\n\nIdempotency key: stage:CRM-001:v2:64498b234532ea7b16ce134ecd046c73b41bc7ed899d826d2e44489dc2fe7bbd\n\nBatch digest: 64498b234532ea7b16ce134ecd046c73b41bc7ed899d826d2e44489dc2fe7bbd\n\nStaging does not make the records live. Nothing changes until a separate finalisation.\n\nSynthetic demo import. No real customer data is involved.\n\nStage 13 synthetic records\nCancel",
+      "after": "TargetSuite (demo platform) — synthetic data only\nStaged on TargetSuite (demo)\n\n13 synthetic records are staged. Nothing is live yet.\n\nPack crm, batch CRM-001, mapping v2.\n\nStaged digest: 64498b234532ea7b16ce134ecd046c73b41bc7ed899d826d2e44489dc2fe7bbd\n\nReturning the receipt to the SwitchProof console…\n\nYou can close this window. The SwitchProof console has received the receipt."
+    },
+    {
+      "pack": "crm",
+      "action": "finalise_import",
+      "dialogText": "Open TargetSuite (demo platform)'s own window\n\nSwitchProof is about to ask TargetSuite (demo platform) on 127.0.0.1:8092 to continue. TargetSuite (demo platform) opens its own window where you check the exact details and confirm or cancel. Nothing is written until you confirm there.\n\nOpen TargetSuite (demo platform) window\nCancel - send nothing",
+      "confirmLabel": "Finalise 13 synthetic records",
+      "popupHeading": "Finalise CRM batch CRM-001 (mapping v2)?",
+      "before": "TargetSuite (demo platform) — synthetic data only\nFinalise CRM batch CRM-001 (mapping v2)?\n\nRequested by the SwitchProof console on 127.0.0.1:5173. Nothing happens until you confirm here.\n\n13 synthetic records are staged on TargetSuite (demo).\n\nA passing verification receipt was supplied: all staged records verified, no exceptions.\n\nStaged digest: 64498b234532ea7b16ce134ecd046c73b41bc7ed899d826d2e44489dc2fe7bbd\n\nFinalising makes these synthetic records live on TargetSuite (demo). This cannot be undone from the demo.\n\nSynthetic demo import. Nothing leaves this browser.\n\nFinalise 13 synthetic records\nCancel",
+      "after": "TargetSuite (demo platform) — synthetic data only\nFinalised on TargetSuite (demo)\n\n13 synthetic records are now live on TargetSuite (demo).\n\nPack crm, batch CRM-001, mapping v2.\n\nStaged digest: 64498b234532ea7b16ce134ecd046c73b41bc7ed899d826d2e44489dc2fe7bbd\n\nFinalisation receipt: 19f44670b8827c3b6130699f0cffb1fa70bf345c7a585722a60f49a9cb47e7a9\n\nYou can close this window. The SwitchProof console has received the receipt."
+    },
+    {
+      "pack": "invoicing",
+      "action": "stage_import",
+      "dialogText": "Open TargetSuite (demo platform)'s own window\n\nSwitchProof is about to ask TargetSuite (demo platform) on 127.0.0.1:8092 to continue. TargetSuite (demo platform) opens its own window where you check the exact details and confirm or cancel. Nothing is written until you confirm there.\n\nOpen TargetSuite (demo platform) window\nCancel - send nothing",
+      "confirmLabel": "Stage 10 synthetic records",
+      "popupHeading": "Stage Invoicing batch INV-001 (mapping v2)?",
+      "before": "TargetSuite (demo platform) — synthetic data only\nStage Invoicing batch INV-001 (mapping v2)?\n\nRequested by the SwitchProof console on 127.0.0.1:5173. Nothing happens until you confirm here.\n\n10 synthetic records will be staged on TargetSuite (demo): 3 customers, 3 taxCodes, 2 invoices, 2 invoiceLines.\n\nIdempotency key: stage:INV-001:v2:f627a1aa3af4255effda5a479c78463379f3a51b582b17cbd56035a5c234f5fc\n\nBatch digest: f627a1aa3af4255effda5a479c78463379f3a51b582b17cbd56035a5c234f5fc\n\nStaging does not make the records live. Nothing changes until a separate finalisation.\n\nSynthetic demo import. No real customer data is involved.\n\nStage 10 synthetic records\nCancel",
+      "after": "TargetSuite (demo platform) — synthetic data only\nStaged on TargetSuite (demo)\n\n10 synthetic records are staged. Nothing is live yet.\n\nPack invoicing, batch INV-001, mapping v2.\n\nStaged digest: f627a1aa3af4255effda5a479c78463379f3a51b582b17cbd56035a5c234f5fc\n\nReturning the receipt to the SwitchProof console…\n\nYou can close this window. The SwitchProof console has received the receipt."
+    },
+    {
+      "pack": "invoicing",
+      "action": "finalise_import",
+      "dialogText": "Open TargetSuite (demo platform)'s own window\n\nSwitchProof is about to ask TargetSuite (demo platform) on 127.0.0.1:8092 to continue. TargetSuite (demo platform) opens its own window where you check the exact details and confirm or cancel. Nothing is written until you confirm there.\n\nOpen TargetSuite (demo platform) window\nCancel - send nothing",
+      "confirmLabel": "Finalise 10 synthetic records",
+      "popupHeading": "Finalise Invoicing batch INV-001 (mapping v2)?",
+      "before": "TargetSuite (demo platform) — synthetic data only\nFinalise Invoicing batch INV-001 (mapping v2)?\n\nRequested by the SwitchProof console on 127.0.0.1:5173. Nothing happens until you confirm here.\n\n10 synthetic records are staged on TargetSuite (demo).\n\nA passing verification receipt was supplied: all staged records verified, no exceptions.\n\nStaged digest: f627a1aa3af4255effda5a479c78463379f3a51b582b17cbd56035a5c234f5fc\n\nFinalising makes these synthetic records live on TargetSuite (demo). This cannot be undone from the demo.\n\nSynthetic demo import. Nothing leaves this browser.\n\nFinalise 10 synthetic records\nCancel",
+      "after": "TargetSuite (demo platform) — synthetic data only\nFinalised on TargetSuite (demo)\n\n10 synthetic records are now live on TargetSuite (demo).\n\nPack invoicing, batch INV-001, mapping v2.\n\nStaged digest: f627a1aa3af4255effda5a479c78463379f3a51b582b17cbd56035a5c234f5fc\n\nFinalisation receipt: 73dd9f655e552751ba78bdd0465b36215c8e513a4df485e8753c80df2dc9019d\n\nYou can close this window. The SwitchProof console has received the receipt."
+    },
+    {
+      "pack": "projects",
+      "action": "stage_import",
+      "dialogText": "Open TargetSuite (demo platform)'s own window\n\nSwitchProof is about to ask TargetSuite (demo platform) on 127.0.0.1:8092 to continue. TargetSuite (demo platform) opens its own window where you check the exact details and confirm or cancel. Nothing is written until you confirm there.\n\nOpen TargetSuite (demo platform) window\nCancel - send nothing",
+      "confirmLabel": "Stage 8 synthetic records",
+      "popupHeading": "Stage Projects & tasks batch PRJ-001 (mapping v2)?",
+      "before": "TargetSuite (demo platform) — synthetic data only\nStage Projects & tasks batch PRJ-001 (mapping v2)?\n\nRequested by the SwitchProof console on 127.0.0.1:5173. Nothing happens until you confirm here.\n\n8 synthetic records will be staged on TargetSuite (demo): 3 assignees, 2 projects, 3 tasks.\n\nIdempotency key: stage:PRJ-001:v2:08ec174ba49591704ff7f46cbc76a497f7b7fe9838bc24ff606e763e1664945f\n\nBatch digest: 08ec174ba49591704ff7f46cbc76a497f7b7fe9838bc24ff606e763e1664945f\n\nStaging does not make the records live. Nothing changes until a separate finalisation.\n\nSynthetic demo import. No real customer data is involved.\n\nStage 8 synthetic records\nCancel",
+      "after": "TargetSuite (demo platform) — synthetic data only\nStaged on TargetSuite (demo)\n\n8 synthetic records are staged. Nothing is live yet.\n\nPack projects, batch PRJ-001, mapping v2.\n\nStaged digest: 08ec174ba49591704ff7f46cbc76a497f7b7fe9838bc24ff606e763e1664945f\n\nReturning the receipt to the SwitchProof console…\n\nYou can close this window. The SwitchProof console has received the receipt."
+    },
+    {
+      "pack": "projects",
+      "action": "finalise_import",
+      "dialogText": "Open TargetSuite (demo platform)'s own window\n\nSwitchProof is about to ask TargetSuite (demo platform) on 127.0.0.1:8092 to continue. TargetSuite (demo platform) opens its own window where you check the exact details and confirm or cancel. Nothing is written until you confirm there.\n\nOpen TargetSuite (demo platform) window\nCancel - send nothing",
+      "confirmLabel": "Finalise 8 synthetic records",
+      "popupHeading": "Finalise Projects & tasks batch PRJ-001 (mapping v2)?",
+      "before": "TargetSuite (demo platform) — synthetic data only\nFinalise Projects & tasks batch PRJ-001 (mapping v2)?\n\nRequested by the SwitchProof console on 127.0.0.1:5173. Nothing happens until you confirm here.\n\n8 synthetic records are staged on TargetSuite (demo).\n\nA passing verification receipt was supplied: all staged records verified, no exceptions.\n\nStaged digest: 08ec174ba49591704ff7f46cbc76a497f7b7fe9838bc24ff606e763e1664945f\n\nFinalising makes these synthetic records live on TargetSuite (demo). This cannot be undone from the demo.\n\nSynthetic demo import. Nothing leaves this browser.\n\nFinalise 8 synthetic records\nCancel",
+      "after": "TargetSuite (demo platform) — synthetic data only\nFinalised on TargetSuite (demo)\n\n8 synthetic records are now live on TargetSuite (demo).\n\nPack projects, batch PRJ-001, mapping v2.\n\nStaged digest: 08ec174ba49591704ff7f46cbc76a497f7b7fe9838bc24ff606e763e1664945f\n\nFinalisation receipt: 5f32115c99c2e7cfe3710166177cee3eaf52283e5a249d60067f541a78433fe1\n\nYou can close this window. The SwitchProof console has received the receipt."
+    },
+    {
+      "pack": "ecommerce",
+      "action": "stage_import",
+      "dialogText": "Open TargetSuite (demo platform)'s own window\n\nSwitchProof is about to ask TargetSuite (demo platform) on 127.0.0.1:8092 to continue. TargetSuite (demo platform) opens its own window where you check the exact details and confirm or cancel. Nothing is written until you confirm there.\n\nOpen TargetSuite (demo platform) window\nCancel - send nothing",
+      "confirmLabel": "Stage 16 synthetic records",
+      "popupHeading": "Stage E-commerce catalog batch ECM-001 (mapping v2)?",
+      "before": "TargetSuite (demo platform) — synthetic data only\nStage E-commerce catalog batch ECM-001 (mapping v2)?\n\nRequested by the SwitchProof console on 127.0.0.1:5173. Nothing happens until you confirm here.\n\n16 synthetic records will be staged on TargetSuite (demo): 3 categories, 4 products, 3 variants, 3 orders, 3 orderLines.\n\nIdempotency key: stage:ECM-001:v2:df141cf656ecec414e49bf34283a88c01558285ebcc7b9e04744b35ea5aca730\n\nBatch digest: df141cf656ecec414e49bf34283a88c01558285ebcc7b9e04744b35ea5aca730\n\nStaging does not make the records live. Nothing changes until a separate finalisation.\n\nSynthetic demo import. No real customer data is involved.\n\nStage 16 synthetic records\nCancel",
+      "after": "TargetSuite (demo platform) — synthetic data only\nStaged on TargetSuite (demo)\n\n16 synthetic records are staged. Nothing is live yet.\n\nPack ecommerce, batch ECM-001, mapping v2.\n\nStaged digest: df141cf656ecec414e49bf34283a88c01558285ebcc7b9e04744b35ea5aca730\n\nReturning the receipt to the SwitchProof console…\n\nYou can close this window. The SwitchProof console has received the receipt."
+    },
+    {
+      "pack": "ecommerce",
+      "action": "finalise_import",
+      "dialogText": "Open TargetSuite (demo platform)'s own window\n\nSwitchProof is about to ask TargetSuite (demo platform) on 127.0.0.1:8092 to continue. TargetSuite (demo platform) opens its own window where you check the exact details and confirm or cancel. Nothing is written until you confirm there.\n\nOpen TargetSuite (demo platform) window\nCancel - send nothing",
+      "confirmLabel": "Finalise 16 synthetic records",
+      "popupHeading": "Finalise E-commerce catalog batch ECM-001 (mapping v2)?",
+      "before": "TargetSuite (demo platform) — synthetic data only\nFinalise E-commerce catalog batch ECM-001 (mapping v2)?\n\nRequested by the SwitchProof console on 127.0.0.1:5173. Nothing happens until you confirm here.\n\n16 synthetic records are staged on TargetSuite (demo).\n\nA passing verification receipt was supplied: all staged records verified, no exceptions.\n\nStaged digest: df141cf656ecec414e49bf34283a88c01558285ebcc7b9e04744b35ea5aca730\n\nFinalising makes these synthetic records live on TargetSuite (demo). This cannot be undone from the demo.\n\nSynthetic demo import. Nothing leaves this browser.\n\nFinalise 16 synthetic records\nCancel",
+      "after": "TargetSuite (demo platform) — synthetic data only\nFinalised on TargetSuite (demo)\n\n16 synthetic records are now live on TargetSuite (demo).\n\nPack ecommerce, batch ECM-001, mapping v2.\n\nStaged digest: df141cf656ecec414e49bf34283a88c01558285ebcc7b9e04744b35ea5aca730\n\nFinalisation receipt: 47a5ca8d99b3706f956779135e26e2dcd84ad53debd82a639ae677e2d6389809\n\nYou can close this window. The SwitchProof console has received the receipt."
+    }
+  ],
+  "screenshots": [
+    "C:\\loki\\career\\hackathons\\Open-Agentic-Web-Cognizant-2027\\switchproof\\logs\\product-home.png",
+    "C:\\loki\\career\\hackathons\\Open-Agentic-Web-Cognizant-2027\\switchproof\\logs\\product-support-notary-down.png",
+    "C:\\loki\\career\\hackathons\\Open-Agentic-Web-Cognizant-2027\\switchproof\\logs\\product-support-final.png",
+    "C:\\loki\\career\\hackathons\\Open-Agentic-Web-Cognizant-2027\\switchproof\\logs\\product-crm-notary-down.png",
+    "C:\\loki\\career\\hackathons\\Open-Agentic-Web-Cognizant-2027\\switchproof\\logs\\product-crm-final.png",
+    "C:\\loki\\career\\hackathons\\Open-Agentic-Web-Cognizant-2027\\switchproof\\logs\\product-invoicing-notary-down.png",
+    "C:\\loki\\career\\hackathons\\Open-Agentic-Web-Cognizant-2027\\switchproof\\logs\\product-invoicing-final.png",
+    "C:\\loki\\career\\hackathons\\Open-Agentic-Web-Cognizant-2027\\switchproof\\logs\\product-projects-notary-down.png",
+    "C:\\loki\\career\\hackathons\\Open-Agentic-Web-Cognizant-2027\\switchproof\\logs\\product-projects-final.png",
+    "C:\\loki\\career\\hackathons\\Open-Agentic-Web-Cognizant-2027\\switchproof\\logs\\product-ecommerce-notary-down.png",
+    "C:\\loki\\career\\hackathons\\Open-Agentic-Web-Cognizant-2027\\switchproof\\logs\\product-ecommerce-final.png",
+    "C:\\loki\\career\\hackathons\\Open-Agentic-Web-Cognizant-2027\\switchproof\\logs\\product-home-final.png"
+  ],
+  "reports": [
+    {
+      "pack": "support",
+      "file": "switchproof-proof-support-SUP-001-d66d9e26.json",
+      "finalisationReceipt": "d66d9e2693b0c5c9713878c3b7112683efad54e0c58cbd1db5f03a8569970b6b",
+      "excluded": [
+        "tickets:T-1003"
+      ],
+      "notarised": false
+    },
+    {
+      "pack": "crm",
+      "file": "switchproof-proof-crm-CRM-001-19f44670.json",
+      "finalisationReceipt": "19f44670b8827c3b6130699f0cffb1fa70bf345c7a585722a60f49a9cb47e7a9",
+      "excluded": [
+        "deals:D-04"
+      ],
+      "notarised": false
+    },
+    {
+      "pack": "invoicing",
+      "file": "switchproof-proof-invoicing-INV-001-73dd9f65.json",
+      "finalisationReceipt": "73dd9f655e552751ba78bdd0465b36215c8e513a4df485e8753c80df2dc9019d",
+      "excluded": [
+        "invoices:INV-1003",
+        "invoices:INV-1004",
+        "invoiceLines:IL-03",
+        "invoiceLines:IL-04",
+        "invoiceLines:IL-05"
+      ],
+      "notarised": false
+    },
+    {
+      "pack": "projects",
+      "file": "switchproof-proof-projects-PRJ-001-5f32115c.json",
+      "finalisationReceipt": "5f32115c99c2e7cfe3710166177cee3eaf52283e5a249d60067f541a78433fe1",
+      "excluded": [
+        "tasks:PT-04",
+        "tasks:PT-05"
+      ],
+      "notarised": false
+    },
+    {
+      "pack": "ecommerce",
+      "file": "switchproof-proof-ecommerce-ECM-001-47a5ca8d.json",
+      "finalisationReceipt": "47a5ca8d99b3706f956779135e26e2dcd84ad53debd82a639ae677e2d6389809",
+      "excluded": [
+        "variants:V-02",
+        "variants:V-05",
+        "orders:O-04",
+        "orderLines:OL-04"
+      ],
+      "notarised": false
+    }
+  ],
+  "notaryRequests": [
+    "http://127.0.0.1:8094/api/notarise",
+    "http://127.0.0.1:8094/api/notarise",
+    "http://127.0.0.1:8094/api/notarise",
+    "http://127.0.0.1:8094/api/notarise",
+    "http://127.0.0.1:8094/api/notarise"
+  ],
+  "consoleErrors": [],
+  "browserVersion": "Chrome/159.0.8154.113",
+  "logSummary": {
+    "count": 37,
+    "byOutcome": {
+      "ok": 25,
+      "cancelled": 6,
+      "refused": 1,
+      "error": 5
+    },
+    "actions": [
+      "describe_source",
+      "export_batch",
+      "get_import_rules",
+      "stage_import",
+      "finalise_import",
+      "POST /api/notarise"
+    ]
+  },
+  "finishedAt": "2026-12-30T05:43:19.692Z",
+  "failures": 0,
+  "ok": true
+}

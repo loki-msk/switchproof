@@ -1,0 +1,27 @@
+Partner network: http://127.0.0.1:8092/targetsuite-target
+Caller origin: any site. Pass --origin <this site's origin> to check yours.
+Read: http://127.0.0.1:8092/agent-manifest.json (200)
+Read: http://127.0.0.1:8092/targetsuite-target.network.json (200)
+Read: http://127.0.0.1:8092/links.json (200)
+Read: http://127.0.0.1:8092/bridge/action-bridge.html (200)
+Read: http://127.0.0.1:8092/runtime/action-bridge.js (200)
+Read: http://127.0.0.1:8092/bridge/agent-manifest.json (200)
+Read: http://127.0.0.1:8092/bridge/bridge-actions.js (200)
+
+What the partner's network can reach. It runs in this site's visitor's browser, on the visitor's key, and its instructions read every request.
+Its bridge loads http://127.0.0.1:8092/bridge/bridge-actions.js. The partner's agents get the reads in it that list this site's origin or "*" in callerOrigins, are in the partner's actions.agentTools, and that each agent lists in its tools. Each runs in a hidden frame on the partner's origin.
+Its front agent's instructions start: "You are the desk agent for TargetSuite (demo platform), a destination platform used for a synthetic data-migration demo."
+It runs on the visitor's model, or else this site's front-agent model, within this site's step limit. Below are the models it names:
+  - targetsuite_target_agent (front agent): model alibaba/qwen3.8-flash, max_steps 10
+      website action get_import_rules, if the partner's bridge shares it with this site
+      website action stage_import, if the partner's bridge shares it with this site
+      website action finalise_import, if the partner's bridge shares it with this site
+  links.json: none
+
+A site that calls this network adds:
+  allowed_peers in agent-manifest.json: "http://127.0.0.1:8092"
+  tools of the calling agent: "http://127.0.0.1:8092/targetsuite-target"
+  link_labels in the .hocon: "http://127.0.0.1:8092/targetsuite-target": "TargetSuite (demo platform)" (suggested; write your own)
+  Tool name the model sees: targetsuite_target
+
+OK: http://127.0.0.1:8092/targetsuite-target can be called from other sites.

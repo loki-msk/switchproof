@@ -1,0 +1,53 @@
+# Render Blueprint for SwitchProof's three free-tier services.
+#
+# Deploy from the Render dashboard: New + -> Blueprint -> connect loki-msk/switchproof.
+# Every service uses a free plan; nothing here asks for a payment card.
+#
+# Service names become the onrender.com hostnames, which must match:
+#   - ui/src/lib/peers.ts fallback URLs and VITE_* values in .github/workflows/pages.yml
+#   - desks/source/bridge/bridge-actions.js and desks/target/bridge/bridge-actions.js
+#     CALLERS (https://loki-msk.github.io is already listed)
+#   - SWITCHPROOF_ALLOWED_ORIGINS below and NotaryOrigins defaults
+#
+# SWITCHPROOF_NOTARY_PRIVATE_KEY is a secret and is never stored in this repository.
+# When Render asks for its value, paste the contents of logs/notary-prod-key.b64
+# (generated locally, gitignored) or another base64 PKCS#8 P-256 key.
+
+services:
+  - type: web
+    name: switchproof-notary
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./notary/Dockerfile
+    dockerContext: ./notary
+    healthCheckPath: /api/health
+    envVars:
+      - key: SWITCHPROOF_NOTARY_PRIVATE_KEY
+        sync: false
+      - key: SWITCHPROOF_ALLOWED_ORIGINS
+        value: https://loki-msk.github.io
+
+  - type: web
+    name: switchproof-source
+    runtime: static
+    region: singapore
+    rootDir: desks/source
+    buildCommand: echo "SourceSuite (demo) is a static site; nothing to build."
+    staticPublishPath: .
+    headers:
+      - path: /*
+        name: Access-Control-Allow-Origin
+        value: "*"
+
+  - type: web
+    name: switchproof-target
+    runtime: static
+    region: singapore
+    rootDir: desks/target
+    buildCommand: echo "TargetSuite (demo) is a static site; nothing to build."
+    staticPublishPath: .
+    headers:
+      - path: /*
+        name: Access-Control-Allow-Origin
+        value: "*"

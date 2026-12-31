@@ -1,0 +1,12 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  SwitchProof.Notary.Core -> C:\loki\career\hackathons\Open-Agentic-Web-Cognizant-2027\switchproof\notary\SwitchProof.Notary.Core\bin\Debug\net10.0\SwitchProof.Notary.Core.dll
+  SwitchProof.Notary.Api -> C:\loki\career\hackathons\Open-Agentic-Web-Cognizant-2027\switchproof\notary\SwitchProof.Notary.Api\bin\Debug\net10.0\SwitchProof.Notary.Api.dll
+  SwitchProof.Notary.Tests -> C:\loki\career\hackathons\Open-Agentic-Web-Cognizant-2027\switchproof\notary\SwitchProof.Notary.Tests\bin\Debug\net10.0\SwitchProof.Notary.Tests.dll
+Test run for C:\loki\career\hackathons\Open-Agentic-Web-Cognizant-2027\switchproof\notary\SwitchProof.Notary.Tests\bin\Debug\net10.0\SwitchProof.Notary.Tests.dll (.NETCoreApp,Version=v10.0)
+VSTest version 18.0.1 (x64)
+
+Starting test execution, please wait...
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    64, Skipped:     0, Total:    64, Duration: 956 ms - SwitchProof.Notary.Tests.dll (net10.0)

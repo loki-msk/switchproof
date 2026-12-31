@@ -1,0 +1,24 @@
+Partner network: http://127.0.0.1:8080/switchproof/switchproof
+Caller origin: any site. Pass --origin <this site's origin> to check yours.
+Read: http://127.0.0.1:8080/switchproof/agent-manifest.json (200)
+Read: http://127.0.0.1:8080/switchproof/switchproof.network.json (200)
+Read: http://127.0.0.1:8080/switchproof/links.json (200)
+Read: http://127.0.0.1:8080/switchproof/bridge/action-bridge.html (200)
+Read: http://127.0.0.1:8080/switchproof/runtime/action-bridge.js (200)
+Read: http://127.0.0.1:8080/switchproof/bridge/agent-manifest.json (200)
+
+What the partner's network can reach. It runs in this site's visitor's browser, on the visitor's key, and its instructions read every request.
+Its bridge shares no actions, so it gets none of the partner's website_* tools and answers only from its instructions.
+Its front agent's instructions start: "You are the optional assistant on the SwitchProof (demo) website. SwitchProof is an independent, consent-gated migration-proof console for moving business data between two fictional demo platforms: SourceSuite (read-only source desk) and TargetSuite (destination desk). The demo has five synthetic pa…"
+It runs on the visitor's model, or else this site's front-agent model, within this site's step limit. Below are the models it names:
+  - switchproof_assistant (front agent): model alibaba/qwen3.8-flash, max_steps 10
+      website action get_console_status, if the partner's bridge shares it with this site
+  links.json: none
+
+A site that calls this network adds:
+  allowed_peers in agent-manifest.json: "http://127.0.0.1:8080"
+  tools of the calling agent: "http://127.0.0.1:8080/switchproof/switchproof"
+  link_labels in the .hocon: "http://127.0.0.1:8080/switchproof/switchproof": "SwitchProof Assistant" (suggested; write your own)
+  Tool name the model sees: switchproof_switchproof
+
+OK: http://127.0.0.1:8080/switchproof/switchproof can be called from other sites.
