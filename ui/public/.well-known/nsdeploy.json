@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "switchproof",
+      "front_man": "switchproof_assistant",
+      "aliases": [
+        "switchproof",
+        "switchproof_assistant"
+      ],
+      "url": "switchproof"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

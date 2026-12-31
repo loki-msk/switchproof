@@ -1,0 +1,77 @@
+{
+  "brand": "SwitchProof Assistant",
+  "networks": [
+    {
+      "name": "switchproof",
+      "front_man": "switchproof_assistant",
+      "hocon": "./switchproof.network.json",
+      "description": "Ask about the SwitchProof five-pack migration demo and read the console's current status on this page. Mapping, validation, staging, verification and finalisation run only in the keyless console on the page.",
+      "tags": [
+        "agentified-website",
+        "synthetic-demo",
+        "data-migration"
+      ],
+      "sample_queries": [
+        "What does SwitchProof do, and which five packs does the demo include?",
+        "What is the status of my support migration in the console?",
+        "Did the optional notary sign the finalised invoicing batch?",
+        "Stage the CRM batch on TargetSuite for me."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Reads this page's console status only. The optional assistant calls no partner site, demo desk or notary from chat."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "switchproof",
+    "front_man": "switchproof_assistant",
+    "available": false,
+    "reason": "This is a static site with no server; no public MCP facade."
+  },
+  "theme": {
+    "primary": "#0e6f66"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "switchproof",
+        "front_man": "switchproof_assistant",
+        "aliases": [
+          "switchproof",
+          "switchproof_assistant"
+        ],
+        "url": "switchproof"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_console_status"
+    ]
+  }
+}

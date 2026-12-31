@@ -8,14 +8,16 @@ export function AssistantSection() {
           <p>
             The migration console above works without any key or model. This extra chat uses the AI
             provider key you choose in its settings; the key stays in this browser tab and goes
-            only to the router or provider you pick. It can read this page&rsquo;s console status and
-            the public agent files; staging, verification, approval and finalisation stay in the
-            console.
+            only to the router or provider you pick. It can read this page&rsquo;s console status
+            (counts, digests, mapping choices and exclusion reasons, not record contents) and
+            explain the demo. Staging, verification, approval, finalisation and notarisation stay
+            in the console, and the assistant calls no demo desk or notary.
           </p>
         </div>
         <div className="assistant-shell">
           <p className="assistant-status" id="assistant-status" role="status">
-            Connecting the optional assistant…
+            Connecting the optional assistant… If this message stays, it could not load; the
+            migration console above still works without it.
           </p>
           <div id="agent-app">
             <div data-ns-slot="header"></div>

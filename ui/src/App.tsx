@@ -93,6 +93,10 @@ function totalRecords(counts: Record<string, number>): number {
   return Object.values(counts).reduce((sum, value) => sum + value, 0);
 }
 
+// A mapping or exclusion change invalidates approval and any later step state.
+// `finalised` and `notarisation` stay tied to the stored finalisation receipt: the
+// panel only shows them while the current digest matches, and a new finalisation
+// replaces both.
 function clearDownstream(session: SessionState, exclusions?: Record<string, string>): SessionState {
   return {
     ...session,

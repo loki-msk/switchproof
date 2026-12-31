@@ -807,6 +807,7 @@ async function runPack(pack, index) {
           label: document.querySelector('[data-testid="notarise-button"]')?.innerText || ""
         })`,
       );
+      checkStep(view.status === "Not notarised", `Status pill should say Not notarised, got ${JSON.stringify(view.status)}`);
       checkStep(view.error.includes("Notarisation did not complete"), "Error panel should explain that notarisation did not complete");
       checkStep(/still a\s+browser-verified\s+consistency record/.test(view.error), `Error panel should say the local proof is intact: ${JSON.stringify(view.error)}`);
       checkStep(view.fact === "Not attached", `Proof facts should show Not attached, got ${view.fact}`);
