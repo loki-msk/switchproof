@@ -76,7 +76,7 @@ Each of the three origins publishes the official agent files and the unchanged r
   - generated files: `switchproof.network.json`, `agent-mcp.json`, `.well-known/nsdeploy.json`, `.well-known/nsdeploy-agent.json`, `bridge/action-bridge.html`, `bridge/agent-manifest.json`.
 - **SourceSuite network `sourcesuite-source`** shares `describe_source` and `export_batch`, both read-only.
 - **TargetSuite network `targetsuite-target`** shares `get_import_rules` (read), `stage_import` (write) and `finalise_import` (irreversible).
-- Both desks restrict bridge callers to exact origins: `https://loki-msk.github.io` and the loopback development ports 5173, 4173 and 8080 (`localhost` and `127.0.0.1`).
+- Both desks restrict bridge callers to exact origins: the console origin (host `loki-msk.github.io` over HTTPS) and the loopback development ports 5173, 4173 and 8080 (`localhost` and `127.0.0.1`).
 - The optional chat in `ui/public/site.js` boots the runtime into the React-rendered `#agent-app` slots after mount. Its status line stays honest if the runtime or a key is missing, and the console does not depend on it.
 
 ## Honest scope and limitations
@@ -125,7 +125,17 @@ Verification helpers:
 - `node tools\product-browser-test.mjs` — headless Chrome run through all five packs (set `UI_URL`, `NOTARY_URL`, `TARGET_ORIGIN`, `PRODUCT_NOTARY_MODE=down` for the unreachable-notary path, `CHROME_PATH`/`CDP_PORT`/`PRODUCT_RESULT` as needed);
 - `node tools\notary-live-test.mjs` — live notary checks (set `NOTARY_URL`, `NOTARY_RESULT`);
 - `node tools\local-site-server.mjs logs\local-site --port 8080` — serves the built UI under `/switchproof/` with `Access-Control-Allow-Origin: *` for official conformance checks;
-- official checks from the agentic-web toolkit: `node conformance\check_site.mjs https://loki-msk.github.io/switchproof/` and `node skills\agentify-website\scripts\check_partner.mjs https://loki-msk.github.io/switchproof/switchproof --origin https://loki-msk.github.io`.
+- official checks from the agentic-web toolkit (PowerShell, run from the toolkit root; the partner checks append each network name to its origin folder):
+
+  ```powershell
+  $console = "https://loki-msk.github.io/switchproof/"
+  $source = "https://switchproof-source.onrender.com/"
+  $target = "https://switchproof-target.onrender.com/"
+  node conformance\check_site.mjs $console
+  node skills\agentify-website\scripts\check_partner.mjs "$($console.TrimEnd('/'))/switchproof" --origin $console
+  node skills\agentify-website\scripts\check_partner.mjs "$($source.TrimEnd('/'))/sourcesuite-source" --origin $console
+  node skills\agentify-website\scripts\check_partner.mjs "$($target.TrimEnd('/'))/targetsuite-target" --origin $console
+  ```
 
 Deployment, hostname fallbacks and live verification commands are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Design notes are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
@@ -138,7 +148,7 @@ Live evidence (public HTTPS endpoints, fresh browser profile, logged out):
 - **five-pack browser run on the public endpoints** (Chrome 159; console on GitHub Pages, TargetSuite and notary on Render): **70 of 70 steps**, zero console errors — all five packs finalised, 5 proof reports, consent and popup cancel paths, and live ES256 attestations verified in the browser and independently in Node (10 notary requests: `/api/notarise` and `/api/public-key`); see `product-browser-test-live.json` and `screenshots-live/`;
 - **notary live check** (`tools/notary-live-test.mjs` against `https://switchproof-notary.onrender.com`): **11 of 11** — health, public key, attestation, CORS for the console origin, WebCrypto ES256, digest recompute, 64-byte signature encoding, `/api/verify`, tampered count rejected, disallowed origin refused with 403, oversized body rejected with 413; the `keyId` matches the persistent production key generated locally;
 - **official `check_site.mjs` on the live console**: PASS, 28 checks — files and page meet Stage 1 criteria (the real-model request is skipped without a key; no warnings on HTTPS);
-- **official `check_partner.mjs`**: OK for the console network (`switchproof`) and for both desk networks called from `https://loki-msk.github.io` (SourceSuite: `describe_source`, `export_batch`; TargetSuite: `get_import_rules`, `stage_import`, `finalise_import`).
+- **official `check_partner.mjs`**: OK for the console network (`switchproof`) and for both desk networks called from the console origin (host `loki-msk.github.io` over HTTPS) (SourceSuite: `describe_source`, `export_batch`; TargetSuite: `get_import_rules`, `stage_import`, `finalise_import`).
 
 Pinned githack copies were tried as an interim desk host and rejected: in a fresh browser, githack's top-level popup lands on its "External Content Notice" instead of TargetSuite's confirmation window. They are not part of the live demo.
 
@@ -149,7 +159,7 @@ Local evidence (loopback servers, fresh browser profiles):
 - five-pack browser run, Chrome, production build served under `/switchproof/`: 70 of 70 steps (consent and popup cancel paths, mapping, exclusions, validation, staging, verification, finalisation, notary consent cancel, signed attestation verified independently in Node, proof report contents, zero console errors);
 - five-pack browser run, Edge (recorded before the assistant files were added): 70 of 70 steps;
 - unreachable-notary run: 70 of 70 steps, local proof intact, failure reason shown, report labelled "No notary signature is attached";
-- notary live check in Production mode on a custom `PORT` with a persistent P-256 key and `https://loki-msk.github.io` as the only allowed origin, before the Render deployment: 11 of 11 checks;
+- notary live check in Production mode on a custom `PORT` with a persistent P-256 key and the console origin (host `loki-msk.github.io` over HTTPS) as the only allowed origin, before the Render deployment: 11 of 11 checks;
 - official `check_site.mjs` on the local production build: PASS (28 checks; the real-model request is skipped without a key, and the only warning is that the local site uses HTTP);
 - `check_partner.mjs`: the console network and both desk networks can be called from other sites.
 
