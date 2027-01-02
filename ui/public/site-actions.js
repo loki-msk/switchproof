@@ -1708,6 +1708,14 @@ function rulesLog(peers, pack, rules) {
     detail: `${rules.desk ?? pack.target.name}: rules ${rules.rulesVersion ?? "?"} with ${Object.keys(rules.collections ?? {}).length} target collection(s).`
   };
 }
+async function readWithBridgeWarmup(run) {
+  try {
+    return await run();
+  } catch (error) {
+    if (!/Action bridge unavailable/i.test(errorText(error))) throw error;
+    return await run();
+  }
+}
 async function readSource(packId) {
   const { peers, bridge: bridge2 } = core();
   const before = loadState();
@@ -1724,10 +1732,12 @@ async function readSource(packId) {
   let batch;
   let failure = null;
   try {
-    const { results } = await bridge2.callRead(peers.source, [
-      { name: "describe_source", args: {} },
-      { name: "export_batch", args: { batchId: pack.batchId } }
-    ]);
+    const { results } = await readWithBridgeWarmup(
+      () => bridge2.callRead(peers.source, [
+        { name: "describe_source", args: {} },
+        { name: "export_batch", args: { batchId: pack.batchId } }
+      ])
+    );
     const nextInfo = results.describe_source;
     const nextBatch = results.export_batch;
     if (!nextInfo?.ok || !Array.isArray(nextInfo.batches)) {
@@ -1793,9 +1803,11 @@ async function readTarget(packId) {
   let failure = null;
   const logs = [];
   try {
-    const { results } = await bridge2.callRead(peers.target, [
-      { name: "get_import_rules", args: { packId: pack.id } }
-    ]);
+    const { results } = await readWithBridgeWarmup(
+      () => bridge2.callRead(peers.target, [
+        { name: "get_import_rules", args: { packId: pack.id } }
+      ])
+    );
     const nextRules = results.get_import_rules;
     if (!nextRules?.ok || nextRules.packId !== pack.id || !nextRules.collections) {
       throw new Error(
@@ -1853,8 +1865,7 @@ async function readDesks(packId) {
       version: before.rev
     };
   }
-  const sourceResult = await readSource(id);
-  const targetResult = await readTarget(id);
+  const [sourceResult, targetResult] = await Promise.all([readSource(id), readTarget(id)]);
   const errors = [...sourceResult.errors ?? [], ...targetResult.errors ?? []];
   const after = loadState();
   if (errors.length > 0) {

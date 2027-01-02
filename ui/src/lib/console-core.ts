@@ -559,6 +559,21 @@ function rulesLog(peers: CorePeers, pack: PackDefinition, rules: TargetRules): O
   };
 }
 
+/**
+ * The runtime's hidden bridge frame gives a partner desk 10 seconds to load its action
+ * module and answer. On a slow first visit that attempt has warmed the desk's files, so
+ * one read-only retry succeeds. Only "Action bridge unavailable" is retried: it means
+ * nothing was sent. Writes and irreversible actions never go through this helper.
+ */
+async function readWithBridgeWarmup<T>(run: () => Promise<T>): Promise<T> {
+  try {
+    return await run();
+  } catch (error) {
+    if (!/Action bridge unavailable/i.test(errorText(error))) throw error;
+    return await run();
+  }
+}
+
 export async function readSource(packId: PackId): Promise<OpResult> {
   const { peers, bridge } = core();
   const before = loadState();
@@ -575,10 +590,12 @@ export async function readSource(packId: PackId): Promise<OpResult> {
   let batch: SourceBatch | undefined;
   let failure: { desk: string; text: string } | null = null;
   try {
-    const { results } = await bridge.callRead(peers.source, [
-      { name: "describe_source", args: {} },
-      { name: "export_batch", args: { batchId: pack.batchId } },
-    ]);
+    const { results } = await readWithBridgeWarmup(() =>
+      bridge.callRead(peers.source, [
+        { name: "describe_source", args: {} },
+        { name: "export_batch", args: { batchId: pack.batchId } },
+      ]),
+    );
     const nextInfo = results.describe_source as SourceDescription;
     const nextBatch = results.export_batch as SourceBatch;
     if (!nextInfo?.ok || !Array.isArray(nextInfo.batches)) {
@@ -645,9 +662,11 @@ export async function readTarget(packId: PackId): Promise<OpResult> {
   let failure: { desk: string; text: string } | null = null;
   const logs: Omit<LogEntry, "id" | "at">[] = [];
   try {
-    const { results } = await bridge.callRead(peers.target, [
-      { name: "get_import_rules", args: { packId: pack.id } },
-    ]);
+    const { results } = await readWithBridgeWarmup(() =>
+      bridge.callRead(peers.target, [
+        { name: "get_import_rules", args: { packId: pack.id } },
+      ]),
+    );
     const nextRules = results.get_import_rules as TargetRules;
     if (!nextRules?.ok || nextRules.packId !== pack.id || !nextRules.collections) {
       throw new Error(
@@ -707,8 +726,9 @@ export async function readDesks(packId?: PackId): Promise<OpResult> {
       version: before.rev,
     };
   }
-  const sourceResult = await readSource(id);
-  const targetResult = await readTarget(id);
+  // Both desks are read-only and independent, so read them together: two hidden bridge
+  // frames load in parallel and a slow link does not pay twice.
+  const [sourceResult, targetResult] = await Promise.all([readSource(id), readTarget(id)]);
   const errors = [...(sourceResult.errors ?? []), ...(targetResult.errors ?? [])];
   const after = loadState();
   if (errors.length > 0) {
