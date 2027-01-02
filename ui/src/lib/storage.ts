@@ -22,6 +22,7 @@ export function emptySession(): SessionState {
 export function emptyState(): PersistedState {
   return {
     version: 1,
+    rev: 0,
     activePackId: "support",
     consent: { source: false, target: false },
     sessions: {},
@@ -45,6 +46,7 @@ export function loadState(): PersistedState {
     }
     return {
       version: 1,
+      rev: typeof parsed.rev === "number" && Number.isFinite(parsed.rev) && parsed.rev >= 0 ? Math.floor(parsed.rev) : 0,
       activePackId: PACK_ID_LIST.includes(parsed.activePackId as PackId)
         ? (parsed.activePackId as PackId)
         : "support",

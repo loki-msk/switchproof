@@ -44,7 +44,7 @@ jobs:
           VITE_SOURCE_DESK_URL: https://switchproof-source.onrender.com/
           VITE_TARGET_DESK_URL: https://switchproof-target.onrender.com/
           VITE_NOTARY_URL: https://switchproof-notary.onrender.com/
-        run: npm run build --workspace ui
+        run: npm run build:ui
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

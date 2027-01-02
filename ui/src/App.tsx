@@ -1,49 +1,53 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { AssistantSection } from "./components/AssistantSection";
 import { ConsentPanel } from "./components/ConsentPanel";
 import { Footer } from "./components/Footer";
-import { Header } from "./components/Header";
-import { Hero } from "./components/Hero";
-import { HowItWorks } from "./components/HowItWorks";
+import { Header, type PageView } from "./components/Header";
 import { PackPicker } from "./components/PackPicker";
+import { PartnerLinks } from "./components/PartnerLinks";
+import { ProofView } from "./components/ProofView";
+import { RunSummary } from "./components/RunSummary";
 import { Sidebar } from "./components/Sidebar";
 import { Workflow } from "./components/Workflow";
+import { errorText } from "./lib/bridge";
 import {
-  callRead,
-  callWrite,
-  errorText,
-  installActionWindowPrompt,
-  isCancellation,
-  isUnknownOutcome,
-} from "./lib/bridge";
-import { NotaryError, buildNotaryStatement, notariseProof, requestNotaryConsent } from "./lib/notary";
+  buildReport,
+  confirmMapping,
+  draftMapping,
+  excludeRecord,
+  finaliseImport,
+  notariseWithConsent,
+  readDesks,
+  readSource,
+  readTarget,
+  resetPack,
+  restoreRecord,
+  selectPack,
+  setApproval,
+  setConsent,
+  stageImport,
+  subscribeConsole,
+} from "./lib/console-core";
+import { ensureCoreConfigured } from "./lib/core";
 import { getPeers } from "./lib/peers";
 import {
   PACK_LIST,
   getPackDefinition,
   makeVerificationReceipt,
   runValidation,
-  shortDigest,
-  startingMapping,
   valuesFor,
 } from "./lib/shared";
-import { emptySession, loadState, saveState } from "./lib/storage";
+import { emptySession, loadState } from "./lib/storage";
 import type {
   DeskKey,
-  FinalisedReceipt,
-  LogEntry,
-  PackDefinition,
   PackId,
   PersistedState,
-  SessionState,
-  SourceBatch,
-  SourceDescription,
-  StagedReceipt,
-  TargetRules,
   ValidationResult,
   VerificationResult,
 } from "./types";
+
+ensureCoreConfigured();
 
 interface ValidationState {
   key: string;
@@ -61,53 +65,6 @@ function sameMapping(a: Record<string, string | null>, b: Record<string, string 
     if ((a[key] ?? null) !== (b[key] ?? null)) return false;
   }
   return true;
-}
-
-function withInitialMapping(
-  session: SessionState,
-  pack: PackDefinition,
-  batch?: SourceBatch,
-  rules?: TargetRules,
-): SessionState {
-  const currentBatch = batch ?? session.batch;
-  const currentRules = rules ?? session.rules;
-  if (!currentBatch || !currentRules || session.mapping) return session;
-  const initial = startingMapping(pack, currentBatch);
-  return {
-    ...session,
-    batch: currentBatch,
-    rules: currentRules,
-    mapping: { ...initial },
-    draftMapping: { ...initial },
-    mappingVersion: Math.max(1, session.mappingVersion || 1),
-    approved: false,
-    approvedAt: null,
-    stageError: null,
-    stageUnknown: null,
-    finaliseError: null,
-    finaliseUnknown: false,
-  };
-}
-
-function totalRecords(counts: Record<string, number>): number {
-  return Object.values(counts).reduce((sum, value) => sum + value, 0);
-}
-
-// A mapping or exclusion change invalidates approval and any later step state.
-// `finalised` and `notarisation` stay tied to the stored finalisation receipt: the
-// panel only shows them while the current digest matches, and a new finalisation
-// replaces both.
-function clearDownstream(session: SessionState, exclusions?: Record<string, string>): SessionState {
-  return {
-    ...session,
-    ...(exclusions ? { exclusions } : {}),
-    approved: false,
-    approvedAt: null,
-    stageError: null,
-    stageUnknown: null,
-    finaliseError: null,
-    finaliseUnknown: false,
-  };
 }
 
 async function copyToClipboard(text: string): Promise<boolean> {
@@ -135,46 +92,59 @@ async function copyToClipboard(text: string): Promise<boolean> {
   }
 }
 
+function viewFromHash(): PageView {
+  const hash = window.location.hash.replace(/^#/, "").toLowerCase();
+  if (hash === "console" || hash === "guided-console") return "console";
+  if (hash === "proof" || hash === "how-it-works") return "proof";
+  return "agent";
+}
+
 export default function App() {
   const peers = useMemo(() => getPeers(), []);
   const [state, setState] = useState<PersistedState>(() => loadState());
+  const [view, setView] = useState<PageView>(() => viewFromHash());
   const [validationState, setValidationState] = useState<ValidationState | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  // validationPending is derived below from the current plan key, not stored separately.
   const [readError, setReadError] = useState<ReadError | null>(null);
   const [copied, setCopied] = useState(false);
+  const busyRef = useRef(false);
 
   const pack = useMemo(() => getPackDefinition(state.activePackId), [state.activePackId]);
   const session = state.sessions[pack.id] ?? emptySession();
   const consent = state.consent;
 
-  useEffect(() => {
-    installActionWindowPrompt();
-  }, []);
+  // Every change — a button here, an agent website_* action, or another tab — is saved
+  // by the shared core and announced with the CONSOLE_EVENT window event.
+  useEffect(() => subscribeConsole(setState), []);
 
   useEffect(() => {
-    saveState(state);
-  }, [state]);
-
-  const updateSession = useCallback((packId: PackId, updater: (current: SessionState) => SessionState) => {
-    setState((previous) => {
-      const current = previous.sessions[packId] ?? emptySession();
-      return {
-        ...previous,
-        sessions: { ...previous.sessions, [packId]: updater(current) },
-      };
-    });
+    const onHash = () => setView(viewFromHash());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
-  const addLog = useCallback((entry: Omit<LogEntry, "id" | "at">) => {
-    setState((previous) => ({
-      ...previous,
-      log: [
-        ...previous.log.slice(-249),
-        { ...entry, id: crypto.randomUUID(), at: new Date().toISOString() },
-      ],
-    }));
+  const changeView = useCallback((next: PageView) => {
+    setView(next);
+    const hash = next === "console" ? "#console" : next === "proof" ? "#proof" : "#agent";
+    try {
+      window.history.replaceState(null, "", hash);
+    } catch {
+      // Ignore history restrictions (for example in a sandboxed frame).
+    }
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, []);
+
+  const runBusy = useCallback(async (label: string, work: () => Promise<void>) => {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setBusy(label);
+    try {
+      await work();
+    } finally {
+      busyRef.current = false;
+      setBusy(null);
+    }
   }, []);
 
   // ------------------------------------------------------------------ validation
@@ -256,689 +226,324 @@ export default function App() {
     });
   }, [validation, session.staged, pack.batchId]);
 
+  const finalisedCurrent = Boolean(
+    session.finalised?.ok &&
+      validation &&
+      session.finalised.packId === pack.id &&
+      session.finalised.batchId === pack.batchId &&
+      session.finalised.mappingVersion === session.mappingVersion &&
+      session.finalised.stagedDigest === validation.plan.stagedDigest,
+  );
+
+  const notarisationCurrent = Boolean(
+    finalisedCurrent &&
+      session.notarisation?.ok &&
+      session.notarisation.verified &&
+      session.notarisation.attestation?.statement?.finalisationReceipt ===
+        session.finalised?.finalisationReceipt,
+  );
+
   // ------------------------------------------------------------------ consent and pack switching
 
-  const handleAllow = (desk: DeskKey) => {
-    setState((previous) => ({ ...previous, consent: { ...previous.consent, [desk]: true } }));
-  };
-
-  const handleRevoke = (desk: DeskKey) => {
-    setState((previous) => ({ ...previous, consent: { ...previous.consent, [desk]: false } }));
-  };
+  const handleAllow = (desk: DeskKey) => setConsent(desk, true);
+  const handleRevoke = (desk: DeskKey) => setConsent(desk, false);
 
   const handleSelectPack = (packId: PackId) => {
-    if (busy) return;
+    if (busyRef.current) return;
     setReadError(null);
-    setState((previous) => ({ ...previous, activePackId: packId }));
+    selectPack(packId);
   };
 
   // ------------------------------------------------------------------ reads
 
-  const describeSourceLog = (info: SourceDescription) => ({
-    desk: "SourceSuite",
-    origin: peers.source.origin,
-    action: "describe_source",
-    effect: "read",
-    outcome: "ok" as const,
-    detail: `Read-only source: ${info.batches?.length ?? 0} synthetic batches listed.`,
-  });
-
-  const exportBatchLog = (batch: SourceBatch) => ({
-    desk: "SourceSuite",
-    origin: peers.source.origin,
-    action: "export_batch",
-    effect: "read",
-    outcome: "ok" as const,
-    detail: `${batch.batchId}: ${totalRecords(batch.counts ?? {})} synthetic records exported.`,
-  });
-
-  const rulesLog = (rules: TargetRules) => ({
-    desk: "TargetSuite",
-    origin: peers.target.origin,
-    action: "get_import_rules",
-    effect: "read",
-    outcome: "ok" as const,
-    detail: `${rules.desk ?? pack.target.name}: rules ${rules.rulesVersion ?? "?"} with ${
-      Object.keys(rules.collections ?? {}).length
-    } target collection(s).`,
-  });
-
-  const handleReadSource = async () => {
-    if (!consent.source || busy) return;
-    setBusy("read-source");
-    setReadError(null);
-    try {
-      const { results } = await callRead(peers.source, [
-        { name: "describe_source", args: {} },
-        { name: "export_batch", args: { batchId: pack.batchId } },
-      ]);
-      const info = results.describe_source as SourceDescription;
-      const batch = results.export_batch as SourceBatch;
-      if (!info?.ok || !Array.isArray(info.batches)) throw new Error("SourceSuite returned an unexpected description response.");
-      if (!batch?.batchId || batch.packId !== pack.id) {
-        throw new Error(`SourceSuite returned batch ${String(batch?.batchId)} instead of ${pack.batchId}.`);
+  const handleReadSource = () =>
+    runBusy("read-source", async () => {
+      setReadError(null);
+      const result = await readSource(pack.id);
+      if (!result.ok) {
+        setReadError({ desk: "SourceSuite", text: result.reason ?? "SourceSuite read failed." });
       }
-      addLog(describeSourceLog(info));
-      addLog(exportBatchLog(batch));
-      updateSession(pack.id, (current) =>
-        withInitialMapping({ ...current, sourceInfo: info, batch }, pack, batch),
-      );
-    } catch (error) {
-      addLog({
-        desk: "SourceSuite",
-        origin: peers.source.origin,
-        action: "export_batch",
-        effect: "read",
-        outcome: "error",
-        detail: errorText(error),
-      });
-      setReadError({ desk: "SourceSuite", text: errorText(error) });
-    } finally {
-      setBusy(null);
-    }
-  };
+    });
 
-  const handleReadTarget = async () => {
-    if (!consent.target || busy) return;
-    setBusy("read-target");
-    setReadError(null);
-    try {
-      const { results } = await callRead(peers.target, [
-        { name: "get_import_rules", args: { packId: pack.id } },
-      ]);
-      const rules = results.get_import_rules as TargetRules;
-      if (!rules?.ok || rules.packId !== pack.id || !rules.collections) {
-        throw new Error(String((rules as { reason?: string })?.reason || "TargetSuite returned unexpected import rules."));
+  const handleReadTarget = () =>
+    runBusy("read-target", async () => {
+      setReadError(null);
+      const result = await readTarget(pack.id);
+      if (!result.ok) {
+        setReadError({ desk: "TargetSuite", text: result.reason ?? "TargetSuite read failed." });
       }
-      addLog(rulesLog(rules));
-      updateSession(pack.id, (current) =>
-        withInitialMapping({ ...current, rules }, pack, undefined, rules),
-      );
-    } catch (error) {
-      addLog({
-        desk: "TargetSuite",
-        origin: peers.target.origin,
-        action: "get_import_rules",
-        effect: "read",
-        outcome: "error",
-        detail: errorText(error),
-      });
-      setReadError({ desk: "TargetSuite", text: errorText(error) });
-    } finally {
-      setBusy(null);
-    }
-  };
+    });
 
-  const handleReadBoth = async () => {
-    if (!consent.source || !consent.target || busy) return;
-    setBusy("read-both");
-    setReadError(null);
-    let info: SourceDescription | undefined;
-    let batch: SourceBatch | undefined;
-    let rules: TargetRules | undefined;
-    const errors: ReadError[] = [];
-
-    try {
-      const { results } = await callRead(peers.source, [
-        { name: "describe_source", args: {} },
-        { name: "export_batch", args: { batchId: pack.batchId } },
-      ]);
-      const nextInfo = results.describe_source as SourceDescription;
-      const nextBatch = results.export_batch as SourceBatch;
-      if (!nextInfo?.ok || !Array.isArray(nextInfo.batches)) {
-        throw new Error("SourceSuite returned an unexpected description response.");
+  const handleReadBoth = () =>
+    runBusy("read-both", async () => {
+      setReadError(null);
+      const result = await readDesks(pack.id);
+      if (!result.ok) {
+        const errors = result.errors ?? [];
+        setReadError({
+          desk: errors.length > 0 ? errors.map((entry) => entry.desk).join(" and ") : "Demo desks",
+          text: result.reason ?? "Reading the demo desks failed.",
+        });
       }
-      if (!nextBatch?.batchId || nextBatch.packId !== pack.id) {
-        throw new Error(`SourceSuite returned batch ${String(nextBatch?.batchId)} instead of ${pack.batchId}.`);
-      }
-      info = nextInfo;
-      batch = nextBatch;
-      addLog(describeSourceLog(nextInfo));
-      addLog(exportBatchLog(nextBatch));
-    } catch (error) {
-      addLog({
-        desk: "SourceSuite",
-        origin: peers.source.origin,
-        action: "describe_source / export_batch",
-        effect: "read",
-        outcome: "error",
-        detail: errorText(error),
-      });
-      errors.push({ desk: "SourceSuite", text: errorText(error) });
-    }
-
-    try {
-      const { results } = await callRead(peers.target, [
-        { name: "get_import_rules", args: { packId: pack.id } },
-      ]);
-      const nextRules = results.get_import_rules as TargetRules;
-      if (!nextRules?.ok || nextRules.packId !== pack.id || !nextRules.collections) {
-        throw new Error(String((nextRules as { reason?: string })?.reason || "TargetSuite returned unexpected import rules."));
-      }
-      rules = nextRules;
-      addLog(rulesLog(nextRules));
-    } catch (error) {
-      addLog({
-        desk: "TargetSuite",
-        origin: peers.target.origin,
-        action: "get_import_rules",
-        effect: "read",
-        outcome: "error",
-        detail: errorText(error),
-      });
-      errors.push({ desk: "TargetSuite", text: errorText(error) });
-    }
-
-    if (info || batch || rules) {
-      updateSession(pack.id, (current) =>
-        withInitialMapping(
-          { ...current, ...(info ? { sourceInfo: info } : {}), ...(batch ? { batch } : {}), ...(rules ? { rules } : {}) },
-          pack,
-          batch,
-          rules,
-        ),
-      );
-    }
-    if (errors.length > 0) {
-      setReadError({ desk: errors.map((entry) => entry.desk).join(" and "), text: errors.map((entry) => entry.text).join(" ") });
-    }
-    setBusy(null);
-  };
+    });
 
   // ------------------------------------------------------------------ mapping and exclusions
 
   const handleDraftMapping = (sourceValue: string, targetValue: string) => {
-    updateSession(pack.id, (current) => {
-      const base = current.draftMapping ?? current.mapping ?? {};
-      return {
-        ...current,
-        draftMapping: { ...base, [sourceValue]: targetValue === "" ? null : targetValue },
-      };
-    });
+    draftMapping(pack.id, sourceValue, targetValue);
   };
 
   const handleConfirmMapping = () => {
-    updateSession(pack.id, (current) => {
-      if (!current.mapping || !current.draftMapping || sameMapping(current.mapping, current.draftMapping)) {
-        return current;
-      }
-      return clearDownstream({
-        ...current,
-        mapping: { ...current.draftMapping },
-        mappingVersion: current.mappingVersion + 1,
-      });
-    });
+    confirmMapping(pack.id);
   };
 
   const handleExclude = (key: string, reason: string) => {
-    updateSession(pack.id, (current) =>
-      clearDownstream(current, { ...current.exclusions, [key]: reason }),
-    );
+    setReadError(null);
+    void excludeRecord(pack.id, key, reason).then((result) => {
+      if (!result.ok) {
+        setReadError({ desk: "Exclusions", text: result.reason ?? "Could not exclude that record." });
+      }
+    });
   };
 
   const handleRestore = (key: string) => {
-    updateSession(pack.id, (current) => {
-      const next = { ...current.exclusions };
-      delete next[key];
-      return clearDownstream(current, next);
+    setReadError(null);
+    void restoreRecord(pack.id, key).then((result) => {
+      if (!result.ok) {
+        setReadError({ desk: "Exclusions", text: result.reason ?? "Could not restore that record." });
+      }
     });
   };
 
   // ------------------------------------------------------------------ writes
 
-  const handleStage = async (retryKey?: string) => {
-    if (busy || !validation?.verified || !validation.plan) return;
-    const idempotencyKey =
-      retryKey ?? `stage:${pack.batchId}:v${session.mappingVersion}:${validation.plan.stagedDigest}`;
-    setBusy("stage");
-    updateSession(pack.id, (current) => ({
-      ...current,
-      stageError: null,
-      stageUnknown: null,
-      approved: false,
-      approvedAt: null,
-      finaliseError: null,
-      finaliseUnknown: false,
-    }));
-    try {
-      // TargetSuite publishes one typed array per target collection, so the mapped
-      // collections travel as top-level arguments next to the stage metadata.
-      const result = (await callWrite(peers.target, "stage_import", {
-        packId: pack.id,
-        batchId: pack.batchId,
-        mappingVersion: session.mappingVersion,
-        idempotencyKey,
-        ...validation.plan.collections,
-      })) as Partial<StagedReceipt> & { ok?: boolean; reason?: string };
-      if (result?.ok === true && result.stagedDigest) {
-        const receipt = result as StagedReceipt;
-        addLog({
-          desk: "TargetSuite",
-          origin: peers.target.origin,
-          action: "stage_import",
-          effect: "write",
-          outcome: "ok",
-          detail: `Staged ${receipt.stagedCount} records (mapping v${receipt.mappingVersion}, ${
-            receipt.idempotentReplay ? "idempotent replay" : "first write"
-          }). Digest ${shortDigest(receipt.stagedDigest)}.`,
-        });
-        updateSession(pack.id, (current) => ({
-          ...current,
-          staged: receipt,
-          stageError: null,
-          stageUnknown: null,
-          approved: false,
-          approvedAt: null,
-          finaliseError: null,
-          finaliseUnknown: false,
-        }));
-      } else {
-        const reason = String(result?.reason || "TargetSuite refused the batch without a reason.");
-        addLog({
-          desk: "TargetSuite",
-          origin: peers.target.origin,
-          action: "stage_import",
-          effect: "write",
-          outcome: "refused",
-          detail: reason,
-        });
-        updateSession(pack.id, (current) => ({ ...current, stageError: reason }));
-      }
-    } catch (error) {
-      if (isCancellation(error)) {
-        const reason = "Cancelled before TargetSuite staged anything. Nothing was written.";
-        addLog({
-          desk: "TargetSuite",
-          origin: peers.target.origin,
-          action: "stage_import",
-          effect: "write",
-          outcome: "cancelled",
-          detail: reason,
-        });
-        updateSession(pack.id, (current) => ({ ...current, stageError: reason }));
-      } else if (isUnknownOutcome(error)) {
-        const message = errorText(error);
-        addLog({
-          desk: "TargetSuite",
-          origin: peers.target.origin,
-          action: "stage_import",
-          effect: "write",
-          outcome: "unknown",
-          detail: `${message} Retry with the same idempotency key.`,
-        });
-        updateSession(pack.id, (current) => ({
-          ...current,
-          stageUnknown: { key: idempotencyKey, message, at: new Date().toISOString() },
-        }));
-      } else {
-        const message = errorText(error);
-        addLog({
-          desk: "TargetSuite",
-          origin: peers.target.origin,
-          action: "stage_import",
-          effect: "write",
-          outcome: "error",
-          detail: message,
-        });
-        updateSession(pack.id, (current) => ({ ...current, stageError: message }));
-      }
-    } finally {
-      setBusy(null);
-    }
+  const handleStage = (retryKey?: string) => {
+    void retryKey;
+    void runBusy("stage", async () => {
+      await stageImport({ actor: "console" });
+    });
   };
 
-  const handleApprove = (approved: boolean) => {
-    updateSession(pack.id, (current) => ({
-      ...current,
-      approved,
-      approvedAt: approved ? new Date().toISOString() : null,
-    }));
-  };
+  const handleApprove = (approved: boolean) => setApproval(pack.id, approved);
 
-  const handleFinalise = async () => {
-    if (busy || !validation?.verified || !stagedCurrent || !verification?.ok || !session.approved) return;
-    setBusy("finalise");
-    updateSession(pack.id, (current) => ({
-      ...current,
-      finaliseError: null,
-      finaliseUnknown: false,
-    }));
-    try {
-      const result = (await callWrite(peers.target, "finalise_import", {
-        batchId: pack.batchId,
-        verification: verification.receipt,
-      })) as Partial<FinalisedReceipt> & { ok?: boolean; reason?: string };
-      if (result?.ok === true && result.finalisationReceipt) {
-        const receipt = result as FinalisedReceipt;
-        addLog({
-          desk: "TargetSuite",
-          origin: peers.target.origin,
-          action: "finalise_import",
-          effect: "irreversible",
-          outcome: "ok",
-          detail: `Finalised ${receipt.finalisedCount} records (mapping v${receipt.mappingVersion}, ${
-            receipt.idempotentReplay ? "idempotent replay" : "first finalisation"
-          }). Receipt ${shortDigest(receipt.finalisationReceipt)}.`,
-        });
-        updateSession(pack.id, (current) => ({
-          ...current,
-          finalised: receipt,
-          finaliseError: null,
-          finaliseUnknown: false,
-          notarisation: null,
-        }));
-      } else {
-        const reason = String(result?.reason || "TargetSuite refused to finalise the batch.");
-        addLog({
-          desk: "TargetSuite",
-          origin: peers.target.origin,
-          action: "finalise_import",
-          effect: "irreversible",
-          outcome: "refused",
-          detail: reason,
-        });
-        updateSession(pack.id, (current) => ({ ...current, finaliseError: reason }));
-      }
-    } catch (error) {
-      if (isCancellation(error)) {
-        const reason = "Cancelled before TargetSuite finalised anything. Nothing went live.";
-        addLog({
-          desk: "TargetSuite",
-          origin: peers.target.origin,
-          action: "finalise_import",
-          effect: "irreversible",
-          outcome: "cancelled",
-          detail: reason,
-        });
-        updateSession(pack.id, (current) => ({ ...current, finaliseError: reason }));
-      } else if (isUnknownOutcome(error)) {
-        const message = errorText(error);
-        addLog({
-          desk: "TargetSuite",
-          origin: peers.target.origin,
-          action: "finalise_import",
-          effect: "irreversible",
-          outcome: "unknown",
-          detail: `${message} Retry is safe; finalisation is idempotent for this batch.`,
-        });
-        updateSession(pack.id, (current) => ({ ...current, finaliseUnknown: true, finaliseError: message }));
-      } else {
-        const message = errorText(error);
-        addLog({
-          desk: "TargetSuite",
-          origin: peers.target.origin,
-          action: "finalise_import",
-          effect: "irreversible",
-          outcome: "error",
-          detail: message,
-        });
-        updateSession(pack.id, (current) => ({ ...current, finaliseError: message }));
-      }
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const handleNotarise = async () => {
-    if (busy || !session.finalised?.ok || !validation) return;
-    const finalised = session.finalised;
-    const statement = buildNotaryStatement({
-      packId: pack.id,
-      batchId: pack.batchId,
-      finalised,
-      excludedCount: validation.excluded.length,
-      consoleOrigin: window.location.origin,
+  const handleFinalise = () =>
+    runBusy("finalise", async () => {
+      await finaliseImport({ actor: "console" });
     });
 
-    // Consent is asked in the console before any contact with the notary origin.
-    const allowed = await requestNotaryConsent(peers.notary, statement);
-    if (!allowed) {
-      addLog({
-        desk: "SwitchProof notary",
-        origin: peers.notary.origin,
-        action: "POST /api/notarise",
-        effect: "attest",
-        outcome: "cancelled",
-        detail: "Notary consent declined. Nothing was sent.",
-      });
-      return;
-    }
-
-    setBusy("notarise");
-    try {
-      const notarisation = await notariseProof(peers.notary, statement);
-      const attestation = notarisation.attestation;
-      addLog({
-        desk: "SwitchProof notary",
-        origin: peers.notary.origin,
-        action: "POST /api/notarise",
-        effect: "attest",
-        outcome: "ok",
-        detail: `Attestation received and verified in this browser with key ${String(
-          attestation?.keyId ?? "",
-        ).slice(0, 16)}… Statement ${shortDigest(attestation?.statementDigest)}.`,
-      });
-      updateSession(pack.id, (current) =>
-        current.finalised?.finalisationReceipt === finalised.finalisationReceipt
-          ? { ...current, notarisation }
-          : current,
-      );
-    } catch (error) {
-      const reason =
-        error instanceof NotaryError
-          ? error.message
-          : "The notary request failed before a verified attestation could be attached.";
-      addLog({
-        desk: "SwitchProof notary",
-        origin: peers.notary.origin,
-        action: "POST /api/notarise",
-        effect: "attest",
-        outcome: "error",
-        detail: reason,
-      });
-      updateSession(pack.id, (current) =>
-        current.finalised?.finalisationReceipt === finalised.finalisationReceipt
-          ? {
-              ...current,
-              notarisation: {
-                ok: false,
-                verified: false,
-                reason,
-                notaryUrl: peers.notary.base,
-                at: new Date().toISOString(),
-              },
-            }
-          : current,
-      );
-    } finally {
-      setBusy(null);
-    }
-  };
+  const handleNotarise = () =>
+    runBusy("notarise", async () => {
+      await notariseWithConsent();
+    });
 
   // ------------------------------------------------------------------ report and reset
 
   const handleReset = () => {
-    updateSession(pack.id, () => emptySession());
+    resetPack(pack.id);
     setCopied(false);
     setReadError(null);
   };
 
-  const buildReport = () => {
-    const notarised = Boolean(
-      session.notarisation?.ok && session.notarisation.verified && session.notarisation.attestation,
-    );
-    const report: Record<string, unknown> = {
-      reportVersion: "switchproof-proof/1",
-      generatedAt: new Date().toISOString(),
-      notice: notarised
-        ? "Synthetic demo. Browser-local consistency record assembled in the SwitchProof console from receipts returned by the fictional SourceSuite and TargetSuite demo desks. The optional SwitchProof notary signed only the finalisation metadata in the notarisation section; that signature records that the notary saw these receipt values at a stated time, not that it inspected either platform's records. Not a third-party audit or compliance certificate."
-        : "Synthetic demo. Browser-local consistency record assembled in the SwitchProof console from receipts returned by the fictional SourceSuite and TargetSuite demo desks. No notary signature is attached. Not a third-party audit, not a server signature, and not a compliance certificate.",
-      pack: { id: pack.id, name: pack.name, batchId: pack.batchId },
-      source: {
-        desk: session.sourceInfo?.source.name ?? pack.source.name,
-        schemaVersion: session.sourceInfo?.source.schemaVersion ?? pack.source.schemaVersion,
-        batchId: session.batch?.batchId ?? pack.batchId,
-        exportedAt: session.batch?.exportedAt ?? null,
-        note: session.batch?.note ?? null,
-        counts: session.batch?.counts ?? null,
-      },
-      destination: {
-        desk: session.rules?.desk ?? pack.target.name,
-        rulesVersion: session.rules?.rulesVersion ?? pack.target.rulesVersion,
-      },
-      mapping: {
-        version: session.mappingVersion,
-        field: `${pack.mapping.collection}.${pack.mapping.field}`,
-        decisions: session.mapping ?? {},
-      },
-      exclusions: validation?.excluded ?? [],
-      validation: validation
-        ? {
-            verified: validation.verified,
-            counts: validation.counts,
-            totals: validation.totals,
-            exceptions: validation.exceptions,
-          }
-        : null,
-      staging: session.staged ?? null,
-      verification: verification?.receipt ?? null,
-      approval: {
-        approvedByVisitor: Boolean(session.approved),
-        approvedAt: session.approvedAt ?? null,
-      },
-      finalisation: session.finalised ?? null,
-      notarisation: session.notarisation ?? null,
-    };
-    return report;
+  const handleDownloadReport = (packId: PackId) => {
+    void (async () => {
+      const stored = loadState();
+      const storedSession = stored.sessions[packId];
+      if (!storedSession?.finalised?.ok) return;
+      const report = await buildReport(packId, stored);
+      const blob = new Blob([`${JSON.stringify(report, null, 2)}\n`], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `switchproof-proof-${packId}-${getPackDefinition(packId).batchId}-${storedSession.finalised.finalisationReceipt.slice(0, 8)}.json`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    })();
   };
 
-  const handleDownloadReport = () => {
-    if (!session.finalised?.ok) return;
-    const report = buildReport();
-    const blob = new Blob([`${JSON.stringify(report, null, 2)}\n`], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `switchproof-proof-${pack.id}-${pack.batchId}-${session.finalised.finalisationReceipt.slice(0, 8)}.json`;
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
-
-  const handleCopyDigest = async () => {
-    if (!session.finalised?.ok) return;
-    const ok = await copyToClipboard(session.finalised.stagedDigest);
-    setCopied(ok);
-    if (ok) setTimeout(() => setCopied(false), 2200);
+  const handleCopyDigest = () => {
+    void (async () => {
+      const stored = loadState();
+      const latest = stored.sessions[stored.activePackId]?.finalised;
+      if (!latest?.ok) return;
+      const ok = await copyToClipboard(latest.stagedDigest);
+      setCopied(ok);
+      if (ok) setTimeout(() => setCopied(false), 2200);
+    })();
   };
 
   // ------------------------------------------------------------------ render
 
   return (
     <div className="app-shell">
-      <Header />
+      <Header view={view} onChange={changeView} />
       <main>
-        <Hero />
-
-        <section className="console-section" id="console">
-          <div className="wrap">
-            <div className="console-intro">
-              <div>
-                <p className="section-kicker">Migration console</p>
-                <h2>Run a migration from read to receipt</h2>
-              </div>
-              <p>
-                Choose a pack, allow the two demo desk origins, then work through six steps. No
-                sign-in, no payment method, no AI key. Everything you see here runs in your browser
-                against synthetic data.
-              </p>
-            </div>
-
-            <PackPicker
-              packs={PACK_LIST}
-              activePackId={state.activePackId}
-              sessions={state.sessions}
-              disabled={busy !== null}
-              onSelect={handleSelectPack}
-            />
-
-            <ConsentPanel
-              consent={consent}
-              source={peers.source}
-              target={peers.target}
-              onAllow={handleAllow}
-              onRevoke={handleRevoke}
-            />
-
-            {readError ? (
-              <div className="callout error read-error" role="alert">
-                <div>
-                  <strong>{readError.desk} read failed.</strong>
-                  <p>{readError.text}</p>
-                  <p className="fine-print">
-                    Nothing was written. Check that the demo desk is deployed and reachable, that
-                    this console origin is allowed by the desk, and whether your browser blocked the
-                    request. Then try again.
-                  </p>
+        <div className="view-panel" hidden={view !== "agent"}>
+          <section className="agent-section" id="top">
+            <div className="wrap">
+              <div className="agent-hero">
+                <p className="eyebrow">Independent migration proof layer · agent-first</p>
+                <h1>
+                  Ask. Check. Prove.
+                  <br />
+                  Then go live.
+                </h1>
+                <p className="hero-lede">
+                  SwitchProof sits between two independent agent sites. Its page agent reads a
+                  synthetic source batch with your consent, maps it to the destination&rsquo;s
+                  published rules, names every exception, and stages and finalises only after a
+                  passing verification receipt. Every step is also available as a plain button in
+                  the Guided console.
+                </p>
+                <div className="hero-badges" aria-label="Demo facts">
+                  <span className="hero-badge">Synthetic demo data</span>
+                  <span className="hero-badge">No sign-in</span>
+                  <span className="hero-badge">Five domain packs</span>
+                  <span className="hero-badge">No AI key needed for the Guided console</span>
                 </div>
               </div>
-            ) : null}
 
-            <div className="console-layout">
-              <Workflow
-                pack={pack}
-                session={session}
+              <div className="agent-layout">
+                <AssistantSection onOpenConsole={() => changeView("console")} />
+                <aside className="agent-side" aria-label="Run controls and connected sites">
+                  <ConsentPanel
+                    consent={consent}
+                    source={peers.source}
+                    target={peers.target}
+                    onAllow={handleAllow}
+                    onRevoke={handleRevoke}
+                  />
+                  <RunSummary
+                    state={state}
+                    pack={pack}
+                    session={session}
+                    validation={validation}
+                    verification={verification}
+                    stagedCurrent={stagedCurrent}
+                    finalisedCurrent={finalisedCurrent}
+                    notarisationCurrent={notarisationCurrent}
+                    onOpenConsole={() => changeView("console")}
+                  />
+                  <PartnerLinks source={peers.source} target={peers.target} />
+                </aside>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div className="view-panel" hidden={view !== "console"}>
+          <section className="console-section" id="console">
+            <div className="wrap">
+              <div className="console-intro">
+                <div>
+                  <p className="section-kicker">Guided console · keyless fallback</p>
+                  <h2>Run a migration from read to receipt</h2>
+                </div>
+                <p>
+                  Choose a pack, allow the two demo desk origins, then work through six steps with
+                  plain buttons. No sign-in, no payment method, no AI key. These are the same page
+                  operations the agent uses, so work started in chat continues here and back again.
+                </p>
+              </div>
+
+              <PackPicker
+                packs={PACK_LIST}
+                activePackId={state.activePackId}
+                sessions={state.sessions}
+                disabled={busy !== null}
+                onSelect={handleSelectPack}
+              />
+
+              <ConsentPanel
                 consent={consent}
-                peers={peers}
-                notary={peers.notary}
-                validation={validation}
-                validationPending={validationPending}
-                verification={verification}
-                stagedCurrent={stagedCurrent}
-                busy={busy}
-                copied={copied}
-                onReadSource={handleReadSource}
-                onReadTarget={handleReadTarget}
-                onReadBoth={handleReadBoth}
-                onDraftMapping={handleDraftMapping}
-                onConfirmMapping={handleConfirmMapping}
-                onExclude={handleExclude}
-                onRestore={handleRestore}
-                onStage={handleStage}
-                onApprove={handleApprove}
-                onFinalise={handleFinalise}
-                onNotarise={handleNotarise}
-                onDownloadReport={handleDownloadReport}
-                onCopyDigest={handleCopyDigest}
-                onReset={handleReset}
+                source={peers.source}
+                target={peers.target}
+                onAllow={handleAllow}
+                onRevoke={handleRevoke}
               />
 
-              <Sidebar
-                pack={pack}
-                session={session}
-                validation={validation}
-                verification={verification}
-                stagedCurrent={stagedCurrent}
-                mappingReady={mappingReady}
-                log={state.log}
-                peers={peers}
-              />
-            </div>
-
-            {validationError ? (
-              <div className="callout error" role="alert">
-                <div>
-                  <strong>Validation could not run.</strong>
-                  <p>{validationError}</p>
+              {readError ? (
+                <div className="callout error read-error" role="alert">
+                  <div>
+                    <strong>{readError.desk} read failed.</strong>
+                    <p>{readError.text}</p>
+                    <p className="fine-print">
+                      Nothing else was written. Check that the demo desk is deployed and reachable,
+                      that this console origin is allowed by the desk, and whether your browser
+                      blocked the request. Then try again.
+                    </p>
+                  </div>
                 </div>
-              </div>
-            ) : null}
-          </div>
-        </section>
+              ) : null}
 
-        <HowItWorks />
-        <AssistantSection />
+              <div className="console-layout">
+                <Workflow
+                  pack={pack}
+                  session={session}
+                  consent={consent}
+                  peers={peers}
+                  notary={peers.notary}
+                  validation={validation}
+                  validationPending={validationPending}
+                  verification={verification}
+                  stagedCurrent={stagedCurrent}
+                  busy={busy}
+                  copied={copied}
+                  onReadSource={handleReadSource}
+                  onReadTarget={handleReadTarget}
+                  onReadBoth={handleReadBoth}
+                  onDraftMapping={handleDraftMapping}
+                  onConfirmMapping={handleConfirmMapping}
+                  onExclude={handleExclude}
+                  onRestore={handleRestore}
+                  onStage={handleStage}
+                  onApprove={handleApprove}
+                  onFinalise={handleFinalise}
+                  onNotarise={handleNotarise}
+                  onDownloadReport={() => handleDownloadReport(pack.id)}
+                  onCopyDigest={handleCopyDigest}
+                  onReset={handleReset}
+                />
+
+                <Sidebar
+                  pack={pack}
+                  session={session}
+                  validation={validation}
+                  verification={verification}
+                  stagedCurrent={stagedCurrent}
+                  mappingReady={mappingReady}
+                  log={state.log}
+                  peers={peers}
+                />
+              </div>
+
+              {validationError ? (
+                <div className="callout error" role="alert">
+                  <div>
+                    <strong>Validation could not run.</strong>
+                    <p>{validationError}</p>
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          </section>
+        </div>
+
+        <div className="view-panel" hidden={view !== "proof"}>
+          <ProofView
+            state={state}
+            packs={PACK_LIST}
+            peers={peers}
+            activePackId={state.activePackId}
+            copied={copied}
+            busy={busy}
+            onDownloadReport={handleDownloadReport}
+            onCopyDigest={handleCopyDigest}
+            onOpenConsole={() => changeView("console")}
+            onOpenAgent={() => changeView("agent")}
+          />
+        </div>
       </main>
       <Footer source={peers.source} target={peers.target} notary={peers.notary} />
     </div>

@@ -273,6 +273,8 @@ export interface LogEntry {
 
 export interface PersistedState {
   version: 1;
+  /** Page state version. Incremented on every change so irreversible actions can refuse stale calls. */
+  rev: number;
   activePackId: PackId;
   consent: ConsentState;
   sessions: Partial<Record<PackId, SessionState>>;

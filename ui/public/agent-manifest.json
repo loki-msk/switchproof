@@ -5,7 +5,7 @@
       "name": "switchproof",
       "front_man": "switchproof_assistant",
       "hocon": "./switchproof.network.json",
-      "description": "Ask about the SwitchProof five-pack migration demo and read the console's current status on this page. Mapping, validation, staging, verification and finalisation run only in the keyless console on the page.",
+      "description": "Run SwitchProof's synthetic five-pack migration demo on this page with an agent: read the two fictional demo desks, map source values, resolve named exceptions, stage and finalise with confirmations, and request an optional notary attestation.",
       "tags": [
         "agentified-website",
         "synthetic-demo",
@@ -13,9 +13,12 @@
       ],
       "sample_queries": [
         "What does SwitchProof do, and which five packs does the demo include?",
-        "What is the status of my support migration in the console?",
-        "Did the optional notary sign the finalised invoicing batch?",
-        "Stage the CRM batch on TargetSuite for me."
+        "Read both demo desks for the support pack and tell me what needs mapping.",
+        "Map Pending - Customer to pending, then show me the remaining exceptions.",
+        "Exclude tickets:T-1003 because it is missing an attachment, then stage the batch.",
+        "Finalise the support migration and notarise the proof.",
+        "Ask the SourceSuite agent which synthetic batches it has.",
+        "Can you migrate my real customer database?"
       ]
     }
   ],
@@ -24,11 +27,14 @@
     "mock": false,
     "byok_router": "https://api.otari.ai/api/v1"
   },
-  "allowed_peers": [],
+  "allowed_peers": [
+    "https://switchproof-source.onrender.com",
+    "https://switchproof-target.onrender.com"
+  ],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Reads this page's console status only. The optional assistant calls no partner site, demo desk or notary from chat."
+    "note": "Local SwitchProof actions change this page's own run state and call the two demo desks' bridges for staging and finalising. The page agent may hand a question to the SourceSuite or TargetSuite partner agent after the visitor agrees on a consent card. It never puts record content or personal data in a partner request."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
@@ -71,7 +77,15 @@
     "module": "./site-actions.js",
     "bridge": "./bridge/action-bridge.html",
     "agentTools": [
-      "get_console_status"
+      "get_status",
+      "read_desks",
+      "select_pack",
+      "set_mapping",
+      "exclude_record",
+      "restore_record",
+      "stage_import",
+      "finalise_import",
+      "notarise_proof"
     ]
   }
 }
