@@ -1,0 +1,1170 @@
+{
+  "label": "local",
+  "startedAt": "2027-01-02T18:15:33.751Z",
+  "browser": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "uiUrl": "http://127.0.0.1:8080/switchproof/",
+  "targetOrigin": "http://127.0.0.1:8092",
+  "notaryUrl": "http://127.0.0.1:8093",
+  "steps": [
+    {
+      "name": "agent home: runtime boots and registers the nine website actions",
+      "ok": true,
+      "ms": 267,
+      "detail": {
+        "actions": [
+          "get_status:read:local-only",
+          "select_pack:write:local-only",
+          "read_desks:read:local-only",
+          "set_mapping:write:local-only",
+          "exclude_record:write:local-only",
+          "restore_record:write:local-only",
+          "stage_import:write:local-only",
+          "finalise_import:irreversible:local-only",
+          "notarise_proof:irreversible:local-only"
+        ],
+        "base": "http://127.0.0.1:8080/switchproof"
+      }
+    },
+    {
+      "name": "agent home: default view is the Agent with the chat mounted and status reported",
+      "ok": true,
+      "ms": 179,
+      "detail": {
+        "hash": "",
+        "title": "SwitchProof — proof before go-live",
+        "h1": "Ask. Check. Prove. Then go live.",
+        "agentVisible": true,
+        "consoleVisible": false,
+        "proofVisible": false,
+        "appVisible": true,
+        "appComposed": true,
+        "status": "Assistant needs your AI provider key. Add it in AI model settings below. The Guided console runs the same steps without a key.",
+        "chatInput": true,
+        "actionStatus": "9 website actions connectedYou confirm actions that cannot be undone before they run. Other actions run right away.Actions: get status, select pack, read desks, set mapping, exclude record, restore record, stage import, finalise import (asks you first), notarise proof (asks you first).",
+        "partnerLinks": [
+          "http://127.0.0.1:8091/sourcesuite-source",
+          "http://127.0.0.1:8092/targetsuite-target"
+        ],
+        "badges": [
+          "Synthetic demo data",
+          "No sign-in",
+          "Five domain packs",
+          "No AI key needed for the Guided console"
+        ],
+        "overlays": 0,
+        "screenshot": "agent-site-home.png"
+      }
+    },
+    {
+      "name": "views: tabs switch Agent, Guided console and Proof; the same chat stays mounted",
+      "ok": true,
+      "ms": 103,
+      "detail": {
+        "console": {
+          "hash": "#console",
+          "sameApp": true,
+          "packs": 5,
+          "consoleIntro": "Run a migration from read to receipt",
+          "activeTab": "Guided console"
+        },
+        "proof": {
+          "hash": "#proof",
+          "sameApp": true,
+          "empty": "No finalised run yet",
+          "consoleVisible": false,
+          "howItWorks": true,
+          "activeTab": "Proof & limits"
+        },
+        "back": {
+          "hash": "#agent",
+          "sameApp": true,
+          "appVisible": true
+        }
+      }
+    },
+    {
+      "name": "agent: get_status reports a fresh support run and the links to both partner desks",
+      "ok": true,
+      "ms": 3,
+      "detail": {
+        "phase": "needs-read",
+        "version": 0,
+        "packs": [
+          "support:needs-read",
+          "crm:needs-read",
+          "invoicing:needs-read",
+          "projects:needs-read",
+          "ecommerce:needs-read"
+        ],
+        "partnerLinks": [
+          "http://127.0.0.1:8091/sourcesuite-source",
+          "http://127.0.0.1:8092/targetsuite-target"
+        ]
+      }
+    },
+    {
+      "name": "agent: read_desks is refused before desk permissions, without contacting either desk",
+      "ok": true,
+      "ms": 4,
+      "detail": {
+        "reason": "Reading the demo desks needs permission for SourceSuite and TargetSuite. Turn it on in the Permissions panel, then ask again."
+      }
+    },
+    {
+      "name": "agent: permissions given in the page animate the agent's desk permissions",
+      "ok": true,
+      "ms": 12,
+      "detail": {
+        "partialVersion": 1,
+        "version": 2
+      }
+    },
+    {
+      "name": "agent: read_desks reads the synthetic batch and rules and reports the value that needs a decision",
+      "ok": true,
+      "ms": 141,
+      "detail": {
+        "phase": "needs-mapping",
+        "needsMapping": [
+          {
+            "value": "Pending - Customer",
+            "recordIds": [
+              "T-1002"
+            ],
+            "options": [
+              "open",
+              "pending",
+              "solved",
+              "closed"
+            ]
+          }
+        ],
+        "validation": {
+          "verified": false,
+          "counts": {
+            "total": 7,
+            "verified": 5,
+            "exceptions": 2,
+            "excluded": 0
+          },
+          "missingMappings": [
+            {
+              "value": "Pending - Customer",
+              "field": "status",
+              "collection": "tickets",
+              "recordIds": [
+                "T-1002"
+              ]
+            }
+          ],
+          "exceptions": [
+            {
+              "key": "tickets:T-1003",
+              "code": "MISSING_ATTACHMENT",
+              "field": "attachment",
+              "label": "Invoice PDF missing",
+              "message": "T-1003 references invoice-1042.txt, but the file content is missing from the source export. Restore the file or exclude the ticket with a recorded reason."
+            },
+            {
+              "key": "tickets:T-1002",
+              "code": "UNMAPPED_VALUE",
+              "field": "status",
+              "label": "Refund for duplicate charge",
+              "message": "Source ticket status \"Pending - Customer\" has no confirmed destination value yet."
+            }
+          ],
+          "excluded": [],
+          "plan": {
+            "packId": "support",
+            "batchId": "SUP-001",
+            "mappingVersion": 1,
+            "stagedDigest": "b12cc45babe61cda02cbd5189f9fa570a9b0bad751226d0c6b02be7bdc1a28e6",
+            "targetTotal": 7
+          }
+        },
+        "version": 4
+      }
+    },
+    {
+      "name": "agent: finalise_import is refused before anything is staged (no dialog opens)",
+      "ok": true,
+      "ms": 10,
+      "detail": {
+        "refusal": "Validation has not passed (2 open issue(s)). Resolve every exception before finalising."
+      }
+    },
+    {
+      "name": "agent: set_mapping refuses a destination value the rules do not allow",
+      "ok": true,
+      "ms": 7,
+      "detail": {
+        "reason": "\"Stage 1 check\" is not an allowed ticket status on TargetSuite Support (demo). Allowed: open, pending, solved, closed."
+      }
+    },
+    {
+      "name": "agent: set_mapping accepts the visitor's choice and surfaces the named exception",
+      "ok": true,
+      "ms": 6,
+      "detail": {
+        "mappingVersion": 2,
+        "exception": {
+          "key": "tickets:T-1003",
+          "code": "MISSING_ATTACHMENT",
+          "field": "attachment",
+          "label": "Invoice PDF missing",
+          "message": "T-1003 references invoice-1042.txt, but the file content is missing from the source export. Restore the file or exclude the ticket with a recorded reason."
+        },
+        "version": 5
+      }
+    },
+    {
+      "name": "agent: exclude_record refuses a missing reason",
+      "ok": true,
+      "ms": 6,
+      "detail": {
+        "schema": "Invalid arguments.reason.",
+        "blank": "Give a short reason from the visitor (at least 3 characters) and try again."
+      }
+    },
+    {
+      "name": "agent: exclude_record records the visitor's reason, restore_record brings it back, excluding again cleans the plan",
+      "ok": true,
+      "ms": 19,
+      "detail": {
+        "phase": "ready-to-stage",
+        "excluded": [
+          {
+            "key": "tickets:T-1003",
+            "reason": "Attachment content missing in source - migrate after restoring the file"
+          }
+        ],
+        "counts": {
+          "total": 6,
+          "verified": 6,
+          "exceptions": 0,
+          "excluded": 1
+        },
+        "version": 8
+      }
+    },
+    {
+      "name": "agent live view: the RunSummary panel reflects the agent's progress without a reload",
+      "ok": true,
+      "ms": 135,
+      "detail": {
+        "heading": "Support desk · SUP-001",
+        "pill": "Ready to stage",
+        "steps": [
+          {
+            "label": "Read desks",
+            "done": true
+          },
+          {
+            "label": "Map values",
+            "done": true
+          },
+          {
+            "label": "Resolve exceptions",
+            "done": true
+          },
+          {
+            "label": "Stage on TargetSuite",
+            "done": false
+          },
+          {
+            "label": "Finalise",
+            "done": false
+          },
+          {
+            "label": "Notarise (optional)",
+            "done": false
+          }
+        ],
+        "facts": {
+          "Records in plan": "6",
+          "Verified": "6",
+          "Excluded with reasons": "1",
+          "Open exceptions": "0"
+        },
+        "next": "Ask the assistant to stage the batch. TargetSuite opens its own window and asks you to confirm before anything is staged."
+      }
+    },
+    {
+      "name": "agent: stage_import refuses a stale expectedVersion before any window",
+      "ok": true,
+      "ms": 12,
+      "detail": {
+        "refusal": "The page changed since version 7. Call website_get_status again and pass version 8."
+      }
+    },
+    {
+      "name": "agent: stage_import opens TargetSuite's own window and returns the staging receipt",
+      "ok": true,
+      "ms": 1507,
+      "detail": {
+        "stagedCount": 6,
+        "stagedDigest": "0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64",
+        "version": 10,
+        "screenshot": "agent-site-staged.png"
+      }
+    },
+    {
+      "name": "agent: finalise_import refuses a stale expectedVersion before the review dialog opens",
+      "ok": true,
+      "ms": 6,
+      "detail": {
+        "refusal": "The page changed since version 9. Call website_get_status again and pass version 10."
+      }
+    },
+    {
+      "name": "agent: finalise_import shows SwitchProof's dialog with readable details; Don't finalise sends nothing",
+      "ok": true,
+      "ms": 302,
+      "detail": {
+        "dialog": {
+          "title": "Finalise this staged batch on TargetSuite?",
+          "terms": [
+            "Pack",
+            "Batch",
+            "Mapping version",
+            "Records going live",
+            "Excluded with reasons",
+            "Staged on TargetSuite",
+            "Plan digest",
+            "What happens next"
+          ],
+          "values": [
+            "Support desk (support)",
+            "SUP-001",
+            "v2",
+            "6 synthetic records",
+            "1 record(s)",
+            "6 record(s), digest 0117493a010b18e2…",
+            "0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64",
+            "TargetSuite opens its own window and asks you to confirm again. Finalising makes these synthetic records live in the demo and cannot be undone on the page."
+          ],
+          "buttons": [
+            "Continue to TargetSuite",
+            "Don't finalise"
+          ]
+        },
+        "screenshot": "agent-site-review-dialog.png",
+        "firstCall": "finalise_import on http://127.0.0.1:8080 (irreversible)\n{\n  \"expectedVersion\": 10\n}"
+      }
+    },
+    {
+      "name": "agent: confirming finalise_import goes through SwitchProof's dialog and TargetSuite's own window",
+      "ok": true,
+      "ms": 858,
+      "detail": {
+        "receipt": {
+          "ok": true,
+          "packId": "support",
+          "batchId": "SUP-001",
+          "mappingVersion": 2,
+          "finalisedCount": 6,
+          "stagedDigest": "0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64",
+          "finalisationReceipt": "d66d9e2693b0c5c9713878c3b7112683efad54e0c58cbd1db5f03a8569970b6b",
+          "idempotentReplay": false,
+          "version": 12,
+          "validation": {
+            "verified": true,
+            "counts": {
+              "total": 6,
+              "verified": 6,
+              "exceptions": 0,
+              "excluded": 1
+            },
+            "missingMappings": [],
+            "exceptions": [],
+            "excluded": [
+              {
+                "key": "tickets:T-1003",
+                "collection": "tickets",
+                "recordId": "T-1003",
+                "label": "Invoice PDF missing",
+                "reason": "Attachment content missing in source - migrate after restoring the file",
+                "cascaded": false
+              }
+            ],
+            "plan": {
+              "packId": "support",
+              "batchId": "SUP-001",
+              "mappingVersion": 2,
+              "stagedDigest": "0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64",
+              "targetTotal": 6
+            }
+          },
+          "nextStep": "Finalised. Ask the visitor whether to notarise the proof with website_notarise_proof, or open Proof & limits to download the report."
+        },
+        "version": 12
+      }
+    },
+    {
+      "name": "agent: notarise_proof refuses a stale expectedVersion before the review dialog opens",
+      "ok": true,
+      "ms": 4,
+      "detail": {
+        "refusal": "The page changed since version 11. Call website_get_status again and pass version 12."
+      }
+    },
+    {
+      "name": "agent: notarise_proof dialog names the metadata-only request; Don't notarise sends nothing",
+      "ok": true,
+      "ms": 331,
+      "detail": {
+        "buttons": [
+          "Send metadata to notary",
+          "Don't notarise"
+        ],
+        "terms": [
+          "Pack",
+          "Batch",
+          "Mapping version",
+          "Finalised records",
+          "Excluded records (count only)",
+          "Staged digest",
+          "Finalisation receipt",
+          "Sent to",
+          "What is not sent"
+        ]
+      }
+    },
+    {
+      "name": "agent: confirming notarise_proof sends metadata only and the browser verifies the attestation",
+      "ok": true,
+      "ms": 51,
+      "detail": {
+        "keyId": "sp-BQQNYgGwyU9YkZAXv-jEW_StGejo6sBjC5YvDzHnHHU",
+        "issuedAt": "2027-01-02T18:15:38Z",
+        "statementDigest": "230fe4a6f730d32a3a0b713dceed37206f2e3b68f9e2363620e24b8e5302c319",
+        "notaryRequests": [
+          "http://127.0.0.1:8093/api/notarise",
+          "http://127.0.0.1:8093/api/public-key"
+        ],
+        "version": 13
+      }
+    },
+    {
+      "name": "agent: select_pack switches the active pack and back without touching saved work",
+      "ok": true,
+      "ms": 28,
+      "detail": {
+        "packs": [
+          "support:finalised+notarised",
+          "crm:needs-read",
+          "invoicing:needs-read",
+          "projects:needs-read",
+          "ecommerce:needs-read"
+        ]
+      }
+    },
+    {
+      "name": "proof view: the finalised support proof appears as a card with its attestation",
+      "ok": true,
+      "ms": 1118,
+      "detail": {
+        "hash": "#proof",
+        "visible": true,
+        "heading": "Support desk · batch SUP-001",
+        "pill": "Notarised",
+        "facts": {
+          "Records finalised": "6",
+          "Mapping version": "v2",
+          "Staged digest": "0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64",
+          "Finalisation receipt": "d66d9e2693b0c5c9713878c3b7112683efad54e0c58cbd1db5f03a8569970b6b",
+          "Notary attestation": "Signed · 2027-01-02T18:15:38Z",
+          "Notary key": "sp-BQQNYgGwyU9YkZAXv-jEW_StGejo6sBjC5YvDzHnHHU"
+        },
+        "download": true,
+        "cards": 1,
+        "partnerLinks": [
+          "http://127.0.0.1:8091/sourcesuite-source",
+          "http://127.0.0.1:8092/targetsuite-target"
+        ],
+        "screenshot": "agent-site-proof.png"
+      }
+    },
+    {
+      "name": "proof view: Download JSON produces the complete notarised proof report",
+      "ok": true,
+      "ms": 218,
+      "detail": {
+        "pack": "support",
+        "file": "switchproof-proof-support-SUP-001-d66d9e26.json",
+        "finalisationReceipt": "d66d9e2693b0c5c9713878c3b7112683efad54e0c58cbd1db5f03a8569970b6b",
+        "excluded": [
+          "tickets:T-1003"
+        ],
+        "notarised": true,
+        "notaryKeyId": "sp-BQQNYgGwyU9YkZAXv-jEW_StGejo6sBjC5YvDzHnHHU"
+      }
+    },
+    {
+      "name": "guided console: the same run is visible there and can be reset; Proof view follows",
+      "ok": true,
+      "ms": 233,
+      "detail": {
+        "hash": "#console",
+        "sameApp": true,
+        "pack": "Support desk",
+        "pill": "Finalised",
+        "banner": "MIGRATION COMPLETE · SYNTHETIC DEMO\n\n6 support desk records are live on TargetSuite (demo)\n\nFinalised on TargetSuite (demo). The synthetic records are now live ",
+        "mappingSelect": "pending",
+        "notaryStatus": "Notarised",
+        "screenshot": "agent-site-console.png"
+      }
+    },
+    {
+      "name": "deep link: opening the site with #proof lands on Proof & limits",
+      "ok": true,
+      "ms": 13,
+      "detail": {
+        "hash": "#proof",
+        "proofVisible": true,
+        "agentVisible": false,
+        "activeTab": "Proof & limits",
+        "stored": true,
+        "status": "Assistant needs your AI provider key. Add it in AI model settings below. The Guided console runs the same steps without a key."
+      }
+    },
+    {
+      "name": "responsive: a phone-width screen shows the Agent view with all tabs and no sideways scrolling",
+      "ok": true,
+      "ms": 1367,
+      "detail": {
+        "innerWidth": 390,
+        "scrollWidth": 390,
+        "tabs": [
+          {
+            "label": "Agent",
+            "visible": true,
+            "left": 178,
+            "right": 236
+          },
+          {
+            "label": "Guided console",
+            "visible": true,
+            "left": 244,
+            "right": 358
+          },
+          {
+            "label": "Proof & limits",
+            "visible": true,
+            "left": 178,
+            "right": 281
+          }
+        ],
+        "agent": {
+          "left": 50,
+          "right": 340,
+          "width": 290,
+          "visible": true
+        },
+        "chat": {
+          "left": 14,
+          "right": 376,
+          "width": 362,
+          "visible": true
+        },
+        "summary": {
+          "left": 14,
+          "right": 376,
+          "width": 362,
+          "visible": true
+        },
+        "consent": {
+          "left": 14,
+          "right": 376,
+          "width": 362,
+          "visible": true
+        },
+        "overflowers": [],
+        "screenshot": "agent-site-phone.png"
+      }
+    },
+    {
+      "name": "no browser console errors",
+      "ok": true,
+      "ms": 1,
+      "detail": "none"
+    }
+  ],
+  "dialogs": [
+    {
+      "action": "finalise_import",
+      "outcome": "declined",
+      "open": true,
+      "title": "Finalise this staged batch on TargetSuite?",
+      "sentence": "This makes the synthetic records live in the demo destination. TargetSuite opens its own window and asks you to confirm again before anything goes live. The action cannot be undone from this page.",
+      "terms": [
+        "Pack",
+        "Batch",
+        "Mapping version",
+        "Records going live",
+        "Excluded with reasons",
+        "Staged on TargetSuite",
+        "Plan digest",
+        "What happens next"
+      ],
+      "values": [
+        "Support desk (support)",
+        "SUP-001",
+        "v2",
+        "6 synthetic records",
+        "1 record(s)",
+        "6 record(s), digest 0117493a010b18e2…",
+        "0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64",
+        "TargetSuite opens its own window and asks you to confirm again. Finalising makes these synthetic records live in the demo and cannot be undone on the page."
+      ],
+      "technical": "finalise_import on http://127.0.0.1:8080 (irreversible)\n{\n  \"expectedVersion\": 10\n}",
+      "buttons": [
+        {
+          "label": "Continue to TargetSuite",
+          "decline": false
+        },
+        {
+          "label": "Don't finalise",
+          "decline": true
+        }
+      ],
+      "activeId": "assistant-review-title"
+    },
+    {
+      "action": "finalise_import",
+      "outcome": "confirmed",
+      "open": true,
+      "title": "Finalise this staged batch on TargetSuite?",
+      "sentence": "This makes the synthetic records live in the demo destination. TargetSuite opens its own window and asks you to confirm again before anything goes live. The action cannot be undone from this page.",
+      "terms": [
+        "Pack",
+        "Batch",
+        "Mapping version",
+        "Records going live",
+        "Excluded with reasons",
+        "Staged on TargetSuite",
+        "Plan digest",
+        "What happens next"
+      ],
+      "values": [
+        "Support desk (support)",
+        "SUP-001",
+        "v2",
+        "6 synthetic records",
+        "1 record(s)",
+        "6 record(s), digest 0117493a010b18e2…",
+        "0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64",
+        "TargetSuite opens its own window and asks you to confirm again. Finalising makes these synthetic records live in the demo and cannot be undone on the page."
+      ],
+      "technical": "finalise_import on http://127.0.0.1:8080 (irreversible)\n{\n  \"expectedVersion\": 10\n}",
+      "buttons": [
+        {
+          "label": "Continue to TargetSuite",
+          "decline": false
+        },
+        {
+          "label": "Don't finalise",
+          "decline": true
+        }
+      ],
+      "activeId": "assistant-review-title"
+    },
+    {
+      "action": "notarise_proof",
+      "outcome": "declined",
+      "open": true,
+      "title": "Send receipt metadata to the notary?",
+      "sentence": "SwitchProof sends only the pack, batch, mapping version, digests, record counts and this page's origin. No record content leaves this page. The notary returns a signed attestation that this browser checks before attaching it.",
+      "terms": [
+        "Pack",
+        "Batch",
+        "Mapping version",
+        "Finalised records",
+        "Excluded records (count only)",
+        "Staged digest",
+        "Finalisation receipt",
+        "Sent to",
+        "What is not sent"
+      ],
+      "values": [
+        "Support desk (support)",
+        "SUP-001",
+        "v2",
+        "6",
+        "1",
+        "0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64",
+        "d66d9e2693b0c5c9713878c3b7112683efad54e0c58cbd1db5f03a8569970b6b",
+        "SwitchProof notary at http://127.0.0.1:8093",
+        "No record content, names, emails, ticket text or order lines leave this page."
+      ],
+      "technical": "notarise_proof on http://127.0.0.1:8080 (irreversible)\n{\n  \"expectedVersion\": 12\n}",
+      "buttons": [
+        {
+          "label": "Send metadata to notary",
+          "decline": false
+        },
+        {
+          "label": "Don't notarise",
+          "decline": true
+        }
+      ],
+      "activeId": "assistant-review-title"
+    },
+    {
+      "action": "notarise_proof",
+      "outcome": "confirmed",
+      "open": true,
+      "title": "Send receipt metadata to the notary?",
+      "sentence": "SwitchProof sends only the pack, batch, mapping version, digests, record counts and this page's origin. No record content leaves this page. The notary returns a signed attestation that this browser checks before attaching it.",
+      "terms": [
+        "Pack",
+        "Batch",
+        "Mapping version",
+        "Finalised records",
+        "Excluded records (count only)",
+        "Staged digest",
+        "Finalisation receipt",
+        "Sent to",
+        "What is not sent"
+      ],
+      "values": [
+        "Support desk (support)",
+        "SUP-001",
+        "v2",
+        "6",
+        "1",
+        "0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64",
+        "d66d9e2693b0c5c9713878c3b7112683efad54e0c58cbd1db5f03a8569970b6b",
+        "SwitchProof notary at http://127.0.0.1:8093",
+        "No record content, names, emails, ticket text or order lines leave this page."
+      ],
+      "technical": "notarise_proof on http://127.0.0.1:8080 (irreversible)\n{\n  \"expectedVersion\": 12\n}",
+      "buttons": [
+        {
+          "label": "Send metadata to notary",
+          "decline": false
+        },
+        {
+          "label": "Don't notarise",
+          "decline": true
+        }
+      ],
+      "activeId": "assistant-review-title"
+    }
+  ],
+  "popups": [
+    {
+      "actionLabel": "stage",
+      "promptText": "TargetSuite (demo destination platform) will open its own window, so you can check and finish this there.\nOpens on 127.0.0.1:8092\nOpen TargetSuite (demo destination platform)\nCancel",
+      "confirmLabel": "Stage 6 synthetic records",
+      "before": "TargetSuite (demo platform) — synthetic data only\nStage Support desk batch SUP-001 (mapping v2)?\n\nRequested by the SwitchProof console on 127.0.0.1:8080. Nothing happens until you confirm here.\n\n6 synthetic records will be staged on TargetSuite (demo): 3 customers, 3 tickets.\n\nIdempotency key: stage:SUP-001:v2:0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64\n\nBatch digest: 0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64\n\nStaging does not make the records live. Nothing changes until a separate finalisation.\n\nSynthetic demo import. No real customer data is involved.\n\nStage 6 synthetic records\nCancel",
+      "after": "TargetSuite (demo platform) — synthetic data only\nStaged on TargetSuite (demo)\n\n6 synthetic records are staged. Nothing is live yet.\n\nPack support, batch SUP-001, mapping v2.\n\nStaged digest: 0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64\n\nReturning the receipt to the SwitchProof console…\n\nYou can close this window. The SwitchProof console has received the receipt."
+    },
+    {
+      "actionLabel": "finalise",
+      "promptText": "TargetSuite (demo destination platform) will open its own window, so you can check and finish this there.\nOpens on 127.0.0.1:8092\nOpen TargetSuite (demo destination platform)\nCancel",
+      "confirmLabel": "Finalise 6 synthetic records",
+      "before": "TargetSuite (demo platform) — synthetic data only\nFinalise Support desk batch SUP-001 (mapping v2)?\n\nRequested by the SwitchProof console on 127.0.0.1:8080. Nothing happens until you confirm here.\n\n6 synthetic records are staged on TargetSuite (demo).\n\nA passing verification receipt was supplied: all staged records verified, no exceptions.\n\nStaged digest: 0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64\n\nFinalising makes these synthetic records live on TargetSuite (demo). This cannot be undone from the demo.\n\nSynthetic demo import. Nothing leaves this browser.\n\nFinalise 6 synthetic records\nCancel",
+      "after": "TargetSuite (demo platform) — synthetic data only\nFinalised on TargetSuite (demo)\n\n6 synthetic records are now live on TargetSuite (demo).\n\nPack support, batch SUP-001, mapping v2.\n\nStaged digest: 0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64\n\nFinalisation receipt: d66d9e2693b0c5c9713878c3b7112683efad54e0c58cbd1db5f03a8569970b6b\n\nYou can close this window. The SwitchProof console has received the receipt."
+    }
+  ],
+  "screenshots": [
+    "agent-site-home.png",
+    "agent-site-staged.png",
+    "agent-site-review-dialog.png",
+    "agent-site-proof.png",
+    "agent-site-console.png",
+    "agent-site-phone.png"
+  ],
+  "reports": [
+    {
+      "pack": "support",
+      "file": "switchproof-proof-support-SUP-001-d66d9e26.json",
+      "finalisationReceipt": "d66d9e2693b0c5c9713878c3b7112683efad54e0c58cbd1db5f03a8569970b6b",
+      "excluded": [
+        "tickets:T-1003"
+      ],
+      "notarised": true,
+      "notaryKeyId": "sp-BQQNYgGwyU9YkZAXv-jEW_StGejo6sBjC5YvDzHnHHU"
+    }
+  ],
+  "notaryRequests": [
+    "http://127.0.0.1:8093/api/notarise",
+    "http://127.0.0.1:8093/api/public-key"
+  ],
+  "consoleErrors": [],
+  "browserVersion": "Chrome/159.0.8154.113",
+  "registered": {
+    "catalog": [
+      {
+        "name": "get_status",
+        "effect": "read",
+        "availability": "local-only"
+      },
+      {
+        "name": "select_pack",
+        "effect": "write",
+        "availability": "local-only"
+      },
+      {
+        "name": "read_desks",
+        "effect": "read",
+        "availability": "local-only"
+      },
+      {
+        "name": "set_mapping",
+        "effect": "write",
+        "availability": "local-only"
+      },
+      {
+        "name": "exclude_record",
+        "effect": "write",
+        "availability": "local-only"
+      },
+      {
+        "name": "restore_record",
+        "effect": "write",
+        "availability": "local-only"
+      },
+      {
+        "name": "stage_import",
+        "effect": "write",
+        "availability": "local-only"
+      },
+      {
+        "name": "finalise_import",
+        "effect": "irreversible",
+        "availability": "local-only"
+      },
+      {
+        "name": "notarise_proof",
+        "effect": "irreversible",
+        "availability": "local-only"
+      }
+    ],
+    "top": {
+      "base": "http://127.0.0.1:8080/switchproof",
+      "network": "switchproof"
+    },
+    "manifestTools": [
+      "get_status",
+      "read_desks",
+      "select_pack",
+      "set_mapping",
+      "exclude_record",
+      "restore_record",
+      "stage_import",
+      "finalise_import",
+      "notarise_proof"
+    ]
+  },
+  "home": {
+    "hash": "",
+    "title": "SwitchProof — proof before go-live",
+    "h1": "Ask. Check. Prove. Then go live.",
+    "agentVisible": true,
+    "consoleVisible": false,
+    "proofVisible": false,
+    "appVisible": true,
+    "appComposed": true,
+    "status": "Assistant needs your AI provider key. Add it in AI model settings below. The Guided console runs the same steps without a key.",
+    "chatInput": true,
+    "actionStatus": "9 website actions connectedYou confirm actions that cannot be undone before they run. Other actions run right away.Actions: get status, select pack, read desks, set mapping, exclude record, restore record, stage import, finalise import (asks you first), notarise proof (asks you first).",
+    "partnerLinks": [
+      "http://127.0.0.1:8091/sourcesuite-source",
+      "http://127.0.0.1:8092/targetsuite-target"
+    ],
+    "badges": [
+      "Synthetic demo data",
+      "No sign-in",
+      "Five domain packs",
+      "No AI key needed for the Guided console"
+    ],
+    "overlays": 0
+  },
+  "readReceipt": {
+    "ok": true,
+    "packId": "support",
+    "batchId": "SUP-001",
+    "mappingVersion": 1,
+    "version": 4,
+    "mapping": {
+      "open": "open",
+      "Pending - Customer": null,
+      "closed": "closed"
+    },
+    "allowedMappingValues": [
+      "open",
+      "pending",
+      "solved",
+      "closed"
+    ],
+    "missingValues": [
+      {
+        "value": "Pending - Customer",
+        "recordIds": [
+          "T-1002"
+        ],
+        "options": [
+          "open",
+          "pending",
+          "solved",
+          "closed"
+        ]
+      }
+    ],
+    "validation": {
+      "verified": false,
+      "counts": {
+        "total": 7,
+        "verified": 5,
+        "exceptions": 2,
+        "excluded": 0
+      },
+      "missingMappings": [
+        {
+          "value": "Pending - Customer",
+          "field": "status",
+          "collection": "tickets",
+          "recordIds": [
+            "T-1002"
+          ]
+        }
+      ],
+      "exceptions": [
+        {
+          "key": "tickets:T-1003",
+          "code": "MISSING_ATTACHMENT",
+          "field": "attachment",
+          "label": "Invoice PDF missing",
+          "message": "T-1003 references invoice-1042.txt, but the file content is missing from the source export. Restore the file or exclude the ticket with a recorded reason."
+        },
+        {
+          "key": "tickets:T-1002",
+          "code": "UNMAPPED_VALUE",
+          "field": "status",
+          "label": "Refund for duplicate charge",
+          "message": "Source ticket status \"Pending - Customer\" has no confirmed destination value yet."
+        }
+      ],
+      "excluded": [],
+      "plan": {
+        "packId": "support",
+        "batchId": "SUP-001",
+        "mappingVersion": 1,
+        "stagedDigest": "b12cc45babe61cda02cbd5189f9fa570a9b0bad751226d0c6b02be7bdc1a28e6",
+        "targetTotal": 7
+      }
+    },
+    "nextStep": "Ask the visitor what \"Pending - Customer\" should become (allowed: open, pending, solved, closed), then call website_set_mapping with value and targetValue."
+  },
+  "summaryReady": {
+    "heading": "Support desk · SUP-001",
+    "pill": "Ready to stage",
+    "steps": [
+      {
+        "label": "Read desks",
+        "done": true
+      },
+      {
+        "label": "Map values",
+        "done": true
+      },
+      {
+        "label": "Resolve exceptions",
+        "done": true
+      },
+      {
+        "label": "Stage on TargetSuite",
+        "done": false
+      },
+      {
+        "label": "Finalise",
+        "done": false
+      },
+      {
+        "label": "Notarise (optional)",
+        "done": false
+      }
+    ],
+    "facts": {
+      "Records in plan": "6",
+      "Verified": "6",
+      "Excluded with reasons": "1",
+      "Open exceptions": "0"
+    },
+    "next": "Ask the assistant to stage the batch. TargetSuite opens its own window and asks you to confirm before anything is staged."
+  },
+  "stageReceipt": {
+    "ok": true,
+    "packId": "support",
+    "batchId": "SUP-001",
+    "mappingVersion": 2,
+    "stagedCount": 6,
+    "stagedDigest": "0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64",
+    "idempotentReplay": false,
+    "idempotencyKey": "stage:SUP-001:v2:0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64",
+    "version": 10,
+    "validation": {
+      "verified": true,
+      "counts": {
+        "total": 6,
+        "verified": 6,
+        "exceptions": 0,
+        "excluded": 1
+      },
+      "missingMappings": [],
+      "exceptions": [],
+      "excluded": [
+        {
+          "key": "tickets:T-1003",
+          "collection": "tickets",
+          "recordId": "T-1003",
+          "label": "Invoice PDF missing",
+          "reason": "Attachment content missing in source - migrate after restoring the file",
+          "cascaded": false
+        }
+      ],
+      "plan": {
+        "packId": "support",
+        "batchId": "SUP-001",
+        "mappingVersion": 2,
+        "stagedDigest": "0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64",
+        "targetTotal": 6
+      }
+    },
+    "nextStep": "Staged and verified. Ask the visitor to confirm finalisation, then call website_finalise_import with the latest expectedVersion. SwitchProof's dialog and TargetSuite's own window both ask before anything goes live."
+  },
+  "finaliseReceipt": {
+    "ok": true,
+    "packId": "support",
+    "batchId": "SUP-001",
+    "mappingVersion": 2,
+    "finalisedCount": 6,
+    "stagedDigest": "0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64",
+    "finalisationReceipt": "d66d9e2693b0c5c9713878c3b7112683efad54e0c58cbd1db5f03a8569970b6b",
+    "idempotentReplay": false,
+    "version": 12,
+    "validation": {
+      "verified": true,
+      "counts": {
+        "total": 6,
+        "verified": 6,
+        "exceptions": 0,
+        "excluded": 1
+      },
+      "missingMappings": [],
+      "exceptions": [],
+      "excluded": [
+        {
+          "key": "tickets:T-1003",
+          "collection": "tickets",
+          "recordId": "T-1003",
+          "label": "Invoice PDF missing",
+          "reason": "Attachment content missing in source - migrate after restoring the file",
+          "cascaded": false
+        }
+      ],
+      "plan": {
+        "packId": "support",
+        "batchId": "SUP-001",
+        "mappingVersion": 2,
+        "stagedDigest": "0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64",
+        "targetTotal": 6
+      }
+    },
+    "nextStep": "Finalised. Ask the visitor whether to notarise the proof with website_notarise_proof, or open Proof & limits to download the report."
+  },
+  "notariseReceipt": {
+    "ok": true,
+    "actor": "agent",
+    "packId": "support",
+    "batchId": "SUP-001",
+    "verified": true,
+    "keyId": "sp-BQQNYgGwyU9YkZAXv-jEW_StGejo6sBjC5YvDzHnHHU",
+    "issuedAt": "2027-01-02T18:15:38Z",
+    "statementDigest": "230fe4a6f730d32a3a0b713dceed37206f2e3b68f9e2363620e24b8e5302c319",
+    "finalisationReceipt": "d66d9e2693b0c5c9713878c3b7112683efad54e0c58cbd1db5f03a8569970b6b",
+    "version": 13
+  },
+  "proofCard": {
+    "hash": "#proof",
+    "visible": true,
+    "heading": "Support desk · batch SUP-001",
+    "pill": "Notarised",
+    "facts": {
+      "Records finalised": "6",
+      "Mapping version": "v2",
+      "Staged digest": "0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64",
+      "Finalisation receipt": "d66d9e2693b0c5c9713878c3b7112683efad54e0c58cbd1db5f03a8569970b6b",
+      "Notary attestation": "Signed · 2027-01-02T18:15:38Z",
+      "Notary key": "sp-BQQNYgGwyU9YkZAXv-jEW_StGejo6sBjC5YvDzHnHHU"
+    },
+    "download": true,
+    "cards": 1,
+    "partnerLinks": [
+      "http://127.0.0.1:8091/sourcesuite-source",
+      "http://127.0.0.1:8092/targetsuite-target"
+    ]
+  },
+  "consoleAfterAgent": {
+    "hash": "#console",
+    "sameApp": true,
+    "pack": "Support desk",
+    "pill": "Finalised",
+    "banner": "MIGRATION COMPLETE · SYNTHETIC DEMO\n\n6 support desk records are live on TargetSuite (demo)\n\nFinalised on TargetSuite (demo). The synthetic records are now live ",
+    "mappingSelect": "pending",
+    "notaryStatus": "Notarised"
+  },
+  "phone": {
+    "innerWidth": 390,
+    "scrollWidth": 390,
+    "tabs": [
+      {
+        "label": "Agent",
+        "visible": true,
+        "left": 178,
+        "right": 236
+      },
+      {
+        "label": "Guided console",
+        "visible": true,
+        "left": 244,
+        "right": 358
+      },
+      {
+        "label": "Proof & limits",
+        "visible": true,
+        "left": 178,
+        "right": 281
+      }
+    ],
+    "agent": {
+      "left": 50,
+      "right": 340,
+      "width": 290,
+      "visible": true
+    },
+    "chat": {
+      "left": 14,
+      "right": 376,
+      "width": 362,
+      "visible": true
+    },
+    "summary": {
+      "left": 14,
+      "right": 376,
+      "width": 362,
+      "visible": true
+    },
+    "consent": {
+      "left": 14,
+      "right": 376,
+      "width": 362,
+      "visible": true
+    },
+    "overflowers": []
+  },
+  "finishedAt": "2027-01-02T18:15:41.497Z",
+  "failures": 0
+}

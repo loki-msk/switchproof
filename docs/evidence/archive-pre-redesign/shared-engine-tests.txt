@@ -1,0 +1,154 @@
+TAP version 13
+# Subtest: canonicalJson sorts object keys recursively and preserves array order
+ok 1 - canonicalJson sorts object keys recursively and preserves array order
+  ---
+  duration_ms: 2.1079
+  type: 'test'
+  ...
+# Subtest: canonicalJson handles null, strings and nested arrays
+ok 2 - canonicalJson handles null, strings and nested arrays
+  ---
+  duration_ms: 0.347
+  type: 'test'
+  ...
+# Subtest: sha256Hex matches a known vector
+ok 3 - sha256Hex matches a known vector
+  ---
+  duration_ms: 22.006
+  type: 'test'
+  ...
+# Subtest: digestCanonical is independent of key order
+ok 4 - digestCanonical is independent of key order
+  ---
+  duration_ms: 1.2461
+  type: 'test'
+  ...
+# Subtest: shortDigest keeps short strings and trims long digests
+ok 5 - shortDigest keeps short strings and trims long digests
+  ---
+  duration_ms: 0.5594
+  type: 'test'
+  ...
+# Subtest: initial mapping maps exact matches and leaves free-text values undecided
+ok 6 - initial mapping maps exact matches and leaves free-text values undecided
+  ---
+  duration_ms: 20.5336
+  type: 'test'
+  ...
+# Subtest: support: initial validation names the deliberate defects
+ok 7 - support: initial validation names the deliberate defects
+  ---
+  duration_ms: 5.4125
+  type: 'test'
+  ...
+# Subtest: support: mapping and exclusions with reasons produce a verified plan
+ok 8 - support: mapping and exclusions with reasons produce a verified plan
+  ---
+  duration_ms: 2.0294
+  type: 'test'
+  ...
+# Subtest: crm: initial validation names the deliberate defects
+ok 9 - crm: initial validation names the deliberate defects
+  ---
+  duration_ms: 2.197
+  type: 'test'
+  ...
+# Subtest: crm: mapping and exclusions with reasons produce a verified plan
+ok 10 - crm: mapping and exclusions with reasons produce a verified plan
+  ---
+  duration_ms: 1.1724
+  type: 'test'
+  ...
+# Subtest: invoicing: initial validation names the deliberate defects
+ok 11 - invoicing: initial validation names the deliberate defects
+  ---
+  duration_ms: 2.1881
+  type: 'test'
+  ...
+# Subtest: invoicing: mapping and exclusions with reasons produce a verified plan
+ok 12 - invoicing: mapping and exclusions with reasons produce a verified plan
+  ---
+  duration_ms: 1.1935
+  type: 'test'
+  ...
+# Subtest: projects: initial validation names the deliberate defects
+ok 13 - projects: initial validation names the deliberate defects
+  ---
+  duration_ms: 1.7562
+  type: 'test'
+  ...
+# Subtest: projects: mapping and exclusions with reasons produce a verified plan
+ok 14 - projects: mapping and exclusions with reasons produce a verified plan
+  ---
+  duration_ms: 2.5021
+  type: 'test'
+  ...
+# Subtest: ecommerce: initial validation names the deliberate defects
+ok 15 - ecommerce: initial validation names the deliberate defects
+  ---
+  duration_ms: 2.5818
+  type: 'test'
+  ...
+# Subtest: ecommerce: mapping and exclusions with reasons produce a verified plan
+ok 16 - ecommerce: mapping and exclusions with reasons produce a verified plan
+  ---
+  duration_ms: 1.606
+  type: 'test'
+  ...
+# Subtest: invoicing exclusion cascades to invoice lines; ecommerce cascades to order lines
+ok 17 - invoicing exclusion cascades to invoice lines; ecommerce cascades to order lines
+  ---
+  duration_ms: 2.5833
+  type: 'test'
+  ...
+# Subtest: plans are deterministic and independent of mapping key order
+ok 18 - plans are deterministic and independent of mapping key order
+  ---
+  duration_ms: 1.6169
+  type: 'test'
+  ...
+# Subtest: verification receipt requires validation and a matching staging receipt
+ok 19 - verification receipt requires validation and a matching staging receipt
+  ---
+  duration_ms: 1.7756
+  type: 'test'
+  ...
+# Subtest: validatePayload enforces required fields, enums, references and unique values
+ok 20 - validatePayload enforces required fields, enums, references and unique values
+  ---
+  duration_ms: 0.4319
+  type: 'test'
+  ...
+# Subtest: there are five packs with unique ids and matching batch ids
+ok 21 - there are five packs with unique ids and matching batch ids
+  ---
+  duration_ms: 2.8787
+  type: 'test'
+  ...
+# Subtest: every pack has at least one source value that needs a human mapping decision
+ok 22 - every pack has at least one source value that needs a human mapping decision
+  ---
+  duration_ms: 18.4418
+  type: 'test'
+  ...
+# Subtest: source batches are fresh copies and include the intended deliberate defects
+ok 23 - source batches are fresh copies and include the intended deliberate defects
+  ---
+  duration_ms: 2.9649
+  type: 'test'
+  ...
+# Subtest: describeBatch, listBatches and packSummary expose safe summaries
+ok 24 - describeBatch, listBatches and packSummary expose safe summaries
+  ---
+  duration_ms: 1.1151
+  type: 'test'
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 24
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 288.3378

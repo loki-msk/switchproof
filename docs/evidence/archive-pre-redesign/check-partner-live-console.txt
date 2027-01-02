@@ -1,0 +1,25 @@
+Partner network: https://loki-msk.github.io/switchproof/switchproof
+Caller origin: https://loki-msk.github.io
+Read: https://loki-msk.github.io/switchproof/agent-manifest.json (200)
+Read: https://loki-msk.github.io/switchproof/switchproof.network.json (200)
+Read: https://loki-msk.github.io/switchproof/links.json (200)
+Read: https://loki-msk.github.io/switchproof/bridge/action-bridge.html (200)
+Read: https://loki-msk.github.io/switchproof/runtime/action-bridge.js (200)
+Read: https://loki-msk.github.io/switchproof/bridge/agent-manifest.json (200)
+
+What the partner's network can reach. It runs in this site's visitor's browser, on the visitor's key, and its instructions read every request.
+Its bridge shares no actions, so it gets none of the partner's website_* tools and answers only from its instructions.
+Its front agent's instructions start: "You are the optional assistant on the SwitchProof (demo) website. SwitchProof is an independent, consent-gated migration-proof console for moving business data between two fictional demo platforms: SourceSuite (read-only source desk) and TargetSuite (destination desk). The demo has five synthetic pa…"
+It runs on the visitor's model, or else this site's front-agent model, within this site's step limit. Below are the models it names:
+  - switchproof_assistant (front agent): model alibaba/qwen3.8-flash, max_steps 10
+      website action get_console_status, if the partner's bridge shares it with this site
+  links.json: none
+
+Add to this site:
+  allowed_peers in agent-manifest.json: "https://loki-msk.github.io"
+  tools of the calling agent: "https://loki-msk.github.io/switchproof/switchproof"
+  link_labels in the .hocon: "https://loki-msk.github.io/switchproof/switchproof": "SwitchProof Assistant" (suggested; write your own)
+  Tool name the model sees: switchproof_switchproof
+
+WARNING: --origin is the partner's own origin, so no CORS header is checked. Leave out --origin, or pass another site's origin.
+OK: https://loki-msk.github.io/switchproof/switchproof can be called from https://loki-msk.github.io.

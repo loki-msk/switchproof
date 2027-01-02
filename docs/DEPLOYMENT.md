@@ -11,22 +11,29 @@ SwitchProof runs on four free services at three separate HTTPS origins:
 
 Nothing here needs a payment method. If a host asks for card details, stop and do not continue.
 
-## Current status (31 December 2026)
+## Current status (2 January 2027)
 
 The Render Blueprint was applied on 31 December 2026 under the name `switchproof` (sync
-`f138a30`); all four pieces are live on free plans with no payment card:
+`f138a30`); all four pieces are live on free plans with no payment card. The page is now
+agent-first: the Agent view is the default interface, with a keyless Guided console and a
+Proof & limits view alongside it.
 
 | Piece | State | Verified by |
 |---|---|---|
-| Console UI | **Live:** `https://loki-msk.github.io/switchproof/` (GitHub Pages, built by Actions) | official `check_site.mjs` PASS (28 checks); `check_partner.mjs` OK; live 70/70 browser run |
-| SourceSuite | **Live:** `https://switchproof-source.onrender.com/` (Render static site) | `check_partner.mjs` OK from the console origin; read steps of the live run |
-| TargetSuite | **Live:** `https://switchproof-target.onrender.com/` (Render static site) | `check_partner.mjs` OK from the console origin; stage and finalise popups in the live run |
+| SwitchProof page + agent | **Live:** `https://loki-msk.github.io/switchproof/` (GitHub Pages, built by Actions from `1561934`) | official `check_site.mjs` PASS (28 checks, 2 info); `check_partner.mjs` OK; live agent-first run 28/28; live Guided console run 70/70 |
+| SourceSuite | **Live:** `https://switchproof-source.onrender.com/` and partner network `/sourcesuite-source` (Render static site, `f138a30`) | `check_partner.mjs` OK from the console origin; read steps of both live runs |
+| TargetSuite | **Live:** `https://switchproof-target.onrender.com/` and partner network `/targetsuite-target` (Render static site, `f138a30`) | `check_partner.mjs` OK from the console origin; stage and finalise popups in both live runs |
 | Notary | **Live:** `https://switchproof-notary.onrender.com/` (Render Docker web service, free plan) | `tools/notary-live-test.mjs` 11/11; live ES256 attestations verified in the browser and independently in Node |
 
-Recorded evidence is in `docs/evidence/` (`product-browser-test-live.json`,
-`notary-live-test-render.txt`, `check-partner-live-*.txt`, `check-site-live-console.json`,
-`screenshots-live/`). The console was built from `770e34e` and the Render services from
-`f138a30`; the UI, engine and desk files are identical in both commits.
+Recorded evidence for this build is in `docs/evidence/` (`agent-site-test-live.json`,
+`product-browser-test-live.json`, `check-site-live-console.json`, `check-partner-live-*.txt`,
+`notary-live-test-render.txt`, `screenshots-live/`); the pre-redesign 30–31 December 2026
+evidence is kept in `docs/evidence/archive-pre-redesign/`.
+
+On a slow connection the first hidden bridge frame on a desk can take longer than the
+runtime's 10-second handshake. The runtime then reports the bridge unavailable (nothing
+was sent), and the read-only desk reads are retried once; the two desks are read together.
+Writes and irreversible actions are never retried automatically.
 
 Pinned githack copies (`raw.githack.com` for SourceSuite, `rawcdn.githack.com` for
 TargetSuite) were tried as an interim host before Render was live and rejected: githack
@@ -113,6 +120,10 @@ Run from `switchproof/` after all services are live:
 $env:NOTARY_URL = "https://switchproof-notary.onrender.com"; node tools/notary-live-test.mjs
 
 # Official Stage 1 conformance (files + page) for the console, the agent site.
+# Expected on the live site: PASS (28 checks) with two info findings: page.model skips the
+# real-model request without an Otari key, and page.asks sees an error for the two
+# irreversible actions because its scripted model does not complete the prerequisite steps
+# (nothing is sent; the browser drivers below confirm both dialogs and actions).
 # The two desks are partner sites without a chat mount: check them with check_partner below.
 node C:\Users\lokes\AppData\Local\Temp\opencode\agentic-web\conformance\check_site.mjs https://loki-msk.github.io/switchproof/
 
@@ -123,15 +134,27 @@ node $skill https://switchproof-source.onrender.com/sourcesuite-source --origin 
 node $skill https://switchproof-target.onrender.com/targetsuite-target --origin https://loki-msk.github.io
 ```
 
-For a full browser run against the live origins:
+For browser runs against the live origins (fresh profile each run):
 
 ```powershell
 $env:UI_URL = "https://loki-msk.github.io/switchproof/"
 $env:NOTARY_URL = "https://switchproof-notary.onrender.com"
 $env:TARGET_ORIGIN = "https://switchproof-target.onrender.com"
+
+# Agent-first run: nine website_* actions, review dialogs, TargetSuite popups, Proof view
+$env:AGENT_LABEL = "live"
+$env:AGENT_RESULT = "logs/agent-site-test-live.json"
+$env:AGENT_SCREENSHOT_PREFIX = "agent-site-live"
+node tools/agent-site-test.mjs
+
+# Five-pack Guided console run
 $env:PRODUCT_LABEL = "live"
 node tools/product-browser-test.mjs
 ```
+
+If the first live run on a slow connection fails at the first desk read with the runtime's
+"Action bridge unavailable" message, check that the desks are reachable and run again: the
+desk files are then warm at the CDN edge. The read path itself already retries once.
 
 ## 5. If a hostname differs
 
@@ -157,9 +180,14 @@ dotnet run --project notary\SwitchProof.Notary.Api --launch-profile http
 # Console (Vite dev server on http://127.0.0.1:5173/, peers default to 8091/8092/8093)
 npm run dev --workspace ui
 
-# Production build served under /switchproof/ for official conformance checks
-npm run build --workspace ui
+# Production build served under /switchproof/ for official conformance checks.
+# build:ui bundles ui/agent/site-actions.ts into ui/public/site-actions.js first.
+npm run build:ui
 # copy ui\dist to logs\local-site\switchproof\, then:
 node tools\local-site-server.mjs logs\local-site --port 8080 --host 127.0.0.1
 node C:\Users\lokes\AppData\Local\Temp\opencode\agentic-web\conformance\check_site.mjs http://127.0.0.1:8080/switchproof/ --local-site
 ```
+
+To change agent instructions or metadata, edit `ui/public/switchproof.hocon` and
+`ui/public/agent-manifest.json`, then from `ui/public` run `build_network.mjs` without
+`--check` and again with `--check`, and rebuild the page with `npm run build:ui`.

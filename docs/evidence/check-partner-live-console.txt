@@ -1,5 +1,5 @@
 Partner network: https://loki-msk.github.io/switchproof/switchproof
-Caller origin: https://loki-msk.github.io
+Caller origin: any site. Pass --origin <this site's origin> to check yours.
 Read: https://loki-msk.github.io/switchproof/agent-manifest.json (200)
 Read: https://loki-msk.github.io/switchproof/switchproof.network.json (200)
 Read: https://loki-msk.github.io/switchproof/links.json (200)
@@ -9,17 +9,26 @@ Read: https://loki-msk.github.io/switchproof/bridge/agent-manifest.json (200)
 
 What the partner's network can reach. It runs in this site's visitor's browser, on the visitor's key, and its instructions read every request.
 Its bridge shares no actions, so it gets none of the partner's website_* tools and answers only from its instructions.
-Its front agent's instructions start: "You are the optional assistant on the SwitchProof (demo) website. SwitchProof is an independent, consent-gated migration-proof console for moving business data between two fictional demo platforms: SourceSuite (read-only source desk) and TargetSuite (destination desk). The demo has five synthetic pa…"
+Its front agent's instructions start: "You are the SwitchProof (demo) page assistant. SwitchProof is an independent, consent-gated migration-proof layer between two fictional demo platforms: SourceSuite (read-only source desk) and TargetSuite (destination desk). Its five synthetic packs are support, CRM, invoicing, projects and tasks, an…"
 It runs on the visitor's model, or else this site's front-agent model, within this site's step limit. Below are the models it names:
-  - switchproof_assistant (front agent): model alibaba/qwen3.8-flash, max_steps 10
-      website action get_console_status, if the partner's bridge shares it with this site
+  - switchproof_assistant (front agent): model alibaba/qwen3.8-flash, max_steps 12
+      website action get_status, if the partner's bridge shares it with this site
+      website action read_desks, if the partner's bridge shares it with this site
+      website action select_pack, if the partner's bridge shares it with this site
+      website action set_mapping, if the partner's bridge shares it with this site
+      website action exclude_record, if the partner's bridge shares it with this site
+      website action restore_record, if the partner's bridge shares it with this site
+      website action stage_import, if the partner's bridge shares it with this site
+      website action finalise_import, if the partner's bridge shares it with this site
+      website action notarise_proof, if the partner's bridge shares it with this site
+      partner network https://switchproof-source.onrender.com/sourcesuite-source (asks the visitor first)
+      partner network https://switchproof-target.onrender.com/targetsuite-target (asks the visitor first)
   links.json: none
 
-Add to this site:
+A site that calls this network adds:
   allowed_peers in agent-manifest.json: "https://loki-msk.github.io"
   tools of the calling agent: "https://loki-msk.github.io/switchproof/switchproof"
   link_labels in the .hocon: "https://loki-msk.github.io/switchproof/switchproof": "SwitchProof Assistant" (suggested; write your own)
   Tool name the model sees: switchproof_switchproof
 
-WARNING: --origin is the partner's own origin, so no CORS header is checked. Leave out --origin, or pass another site's origin.
-OK: https://loki-msk.github.io/switchproof/switchproof can be called from https://loki-msk.github.io.
+OK: https://loki-msk.github.io/switchproof/switchproof can be called from other sites.

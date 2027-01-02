@@ -1,7 +1,7 @@
 {
   "url": "http://127.0.0.1:8080/switchproof/",
   "check_version": "1.0.0",
-  "checked_at": "2026-12-31T16:10:48.438Z",
+  "checked_at": "2027-01-02T18:15:42.493Z",
   "result": "PASS",
   "retry": false,
   "summary": "Result: PASS. The files and the page meet the Stage 1 criteria. The check skipped the real model request (no key was set), so it didn't confirm that a real model accepts the page's requests.",
@@ -111,7 +111,7 @@
       "findings": [
         {
           "status": "pass",
-          "message": "The manifest lists no partner origin, so the reference runtime calls a partner only through a named link: at the address bound to it, or one the visitor enters."
+          "message": "allowed_peers lists 2 partner origins."
         }
       ]
     },
@@ -201,7 +201,7 @@
       "findings": [
         {
           "status": "pass",
-          "message": "1 agent: switchproof_assistant. 1 tool: website_get_console_status."
+          "message": "1 agent: switchproof_assistant. 9 tools: website_get_status, website_read_desks, website_select_pack, website_set_mapping, website_exclude_record, website_restore_record, website_stage_import, website_finalise_import, website_notarise_proof."
         },
         {
           "status": "info",
@@ -250,11 +250,11 @@
       "findings": [
         {
           "status": "pass",
-          "message": "Every tool is found: 0 agent calls, 0 coded tools, 0 toolbox tools, 0 partner networks, 0 named links, 0 MCP servers, 1 site action by name."
+          "message": "Every tool is found: 0 agent calls, 0 coded tools, 0 toolbox tools, 2 partner networks, 0 named links, 0 MCP servers, 9 site actions by name."
         },
         {
           "status": "info",
-          "message": "Lists site actions by name: website_get_console_status. The spec does not say how a network names a site action, so Stage 1 accepts these names."
+          "message": "Lists site actions by name: website_get_status, website_read_desks, website_select_pack, website_set_mapping, website_exclude_record, website_restore_record, website_stage_import, website_finalise_import, website_notarise_proof. The spec does not say how a network names a site action, so Stage 1 accepts these names."
         }
       ]
     },
@@ -269,7 +269,7 @@
       "findings": [
         {
           "status": "pass",
-          "message": "No partner networks."
+          "message": "Partners: https://switchproof-source.onrender.com/sourcesuite-source, https://switchproof-target.onrender.com/targetsuite-target."
         }
       ]
     },
@@ -284,7 +284,7 @@
       "findings": [
         {
           "status": "pass",
-          "message": "site actions named by agents: website_get_console_status; site actions in the manifest's actions.agentTools: get_console_status."
+          "message": "site actions named by agents: website_get_status, website_read_desks, website_select_pack, website_set_mapping, website_exclude_record, website_restore_record, website_stage_import, website_finalise_import, website_notarise_proof; site actions in the manifest's actions.agentTools: get_status, read_desks, select_pack, set_mapping, exclude_record, restore_record, stage_import, finalise_import, notarise_proof."
         }
       ]
     },
@@ -359,7 +359,7 @@
       "findings": [
         {
           "status": "pass",
-          "message": "The page made 4 model requests for api.otari.ai with the instructions of switchproof_assistant, and it ran the tool the check asked for. The check's script stood in for the model."
+          "message": "The page made 14 model requests for api.otari.ai with the instructions of switchproof_assistant, and it ran the tool the check asked for. The check's script stood in for the model."
         },
         {
           "status": "info",
@@ -401,7 +401,7 @@
       "findings": [
         {
           "status": "pass",
-          "message": "website_get_console_status was offered to switchproof_assistant, called, and its result came back."
+          "message": "website_get_status was offered to switchproof_assistant, called, and its result came back."
         }
       ]
     },
@@ -416,7 +416,11 @@
       "findings": [
         {
           "status": "info",
-          "message": "No action an agent can call is marked irreversible, so none needed a question."
+          "message": "website_finalise_import is marked irreversible, but the check saw nothing either way: it returned an error, and nothing was sent."
+        },
+        {
+          "status": "info",
+          "message": "website_notarise_proof is marked irreversible, but the check saw nothing either way: it returned an error, and nothing was sent."
         }
       ]
     },
@@ -431,7 +435,7 @@
       "findings": [
         {
           "status": "pass",
-          "message": "No partner."
+          "message": "The page asked before it contacted sourcesuite_source. The check said no, and the page sent it nothing."
         }
       ]
     },
@@ -490,7 +494,7 @@
       {
         "try": 1,
         "outcome": "finished",
-        "ms": 5695
+        "ms": 6220
       }
     ],
     "real_request": {

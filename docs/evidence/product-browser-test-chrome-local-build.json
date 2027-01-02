@@ -1,6 +1,6 @@
 {
-  "label": "local-build-assistant",
-  "startedAt": "2026-12-31T16:11:30.113Z",
+  "label": "local-redesign-build",
+  "startedAt": "2027-01-02T18:15:57.020Z",
   "browser": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
   "uiUrl": "http://127.0.0.1:8080/switchproof/",
   "targetOrigin": "http://127.0.0.1:8092",
@@ -8,10 +8,10 @@
     {
       "name": "home: console loads with five packs",
       "ok": true,
-      "ms": 679,
+      "ms": 407,
       "detail": {
         "title": "SwitchProof — proof before go-live",
-        "h1": "Move the data. Keep the proof.",
+        "h1": "Ask. Check. Prove. Then go live.",
         "packs": [
           {
             "id": "support",
@@ -66,13 +66,13 @@
     {
       "name": "support: select pack",
       "ok": true,
-      "ms": 2,
+      "ms": 1,
       "detail": "Support desk"
     },
     {
       "name": "support: read both desks",
       "ok": true,
-      "ms": 195,
+      "ms": 184,
       "detail": {
         "source": "SourceSuite · batch SUP-001",
         "rules": [
@@ -80,10 +80,10 @@
           "TargetSuite · Support desk rules"
         ],
         "counts": [
-          "3\ncustomers",
-          "4\ntickets",
-          "Customers\n· 3 fields",
-          "Tickets\n· 9 fields"
+          "3 customers",
+          "4 tickets",
+          "Customers · 3 fields",
+          "Tickets · 9 fields"
         ],
         "rulesRead": true
       }
@@ -91,7 +91,7 @@
     {
       "name": "support: map free-text value and confirm",
       "ok": true,
-      "ms": 23,
+      "ms": 14,
       "detail": {
         "selected": "pending",
         "badge": "Mapping v2 confirmed"
@@ -100,30 +100,30 @@
     {
       "name": "support: exclude T-1003 with recorded reason",
       "ok": true,
-      "ms": 12,
+      "ms": 10,
       "detail": "Attachment content missing in source - migrate after restoring the file"
     },
     {
       "name": "support: validation passes with named exclusions",
       "ok": true,
-      "ms": 9,
+      "ms": 3,
       "detail": {
         "metrics": [
-          "TARGET RECORDS | 6 | after exclusions",
-          "RECORDS VERIFIED | 6 | of 6 included",
-          "OPEN ISSUES | 0 | on 0 records",
-          "EXCLUDED | 1 | with recorded reasons"
+          "Target records6after exclusions",
+          "Records verified6of 6 included",
+          "Open issues0on 0 records",
+          "Excluded1with recorded reasons"
         ],
         "excluded": [
-          "tickets:T-1003Invoice PDF missing |  | Attachment content missing in source - migrate after restoring the file |  | Restore"
+          "tickets:T-1003Invoice PDF missingAttachment content missing in source - migrate after restoring the fileRestore"
         ],
-        "verifiedCallout": "All 6 included records pass TargetSuite’s rules.\n\nNo open exceptions. You can stage this plan on TargetSuite in step 4. Excluded records stay behind in the source."
+        "verifiedCallout": "All 6 included records pass TargetSuite’s rules.No open exceptions. You can stage this plan on TargetSuite in step 4. Excluded records stay behind in the source."
       }
     },
     {
       "name": "support: cancel in SwitchProof dialog sends nothing",
       "ok": true,
-      "ms": 29,
+      "ms": 26,
       "detail": {
         "dialogText": "Open TargetSuite (demo platform)'s own window\n\nSwitchProof is about to ask TargetSuite (demo platform) on 127.0.0.1:8092 to continue. TargetSuite (demo platform) opens its own window where you check the exact details and confirm or cancel. Nothing is written until you confirm there.\n\nOpen TargetSuite (demo platform) window\nCancel - send nothing",
         "popups": 0
@@ -132,7 +132,7 @@
     {
       "name": "support: cancel inside TargetSuite window refused",
       "ok": true,
-      "ms": 918,
+      "ms": 906,
       "detail": {
         "cancelSeen": true,
         "after": "TargetSuite (demo platform) — synthetic data only\nCancelled\n\nNothing was staged on TargetSuite.\n\nYou can close this window. The SwitchProof console has received the receipt."
@@ -141,28 +141,28 @@
     {
       "name": "support: stage with TargetSuite own-window confirmation",
       "ok": true,
-      "ms": 897,
-      "detail": "Staged on TargetSuite (demo) |  | Staged on TargetSuite (demo). Not live yet. |  | RECORDS STAGED | 6 | MAPPING VERSION | v2 | IDEMPOTENT REPLAY | No — first write | BATCH DIGEST | 0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64 | IDEMPOTENCY KEY | stage:SUP-001:v2:0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64 |  | Staged records are not live. They become live only after verification, your approval and a separate finalisation confirmed in TargetSuite’s window."
+      "ms": 928,
+      "detail": "Staged on TargetSuite (demo)Staged on TargetSuite (demo). Not live yet.Records staged6Mapping versionv2Idempotent replayNo — first writeBatch digest0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64Idempotency keystage:SUP-001:v2:0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64Staged records are not live. They become live only after verification, your approval and a separate finalisation confirmed in TargetSuite’s window."
     },
     {
       "name": "support: verification receipt matches staged digest",
       "ok": true,
-      "ms": 2,
+      "ms": 3,
       "detail": {
         "badge": "Awaiting your approval",
-        "text": "Verification receipt passed |  | 6 of 6 staged records verified · 0 exceptions |  | PACK / BATCH | support · SUP-001 | MAPPING VERSION | v2 | VERIFIED | true | EXCEPTIONS | 0 | STAGED DIGEST | 0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64 |  | This receipt is a browser-local consistency check: it confirms the validation passed and the staged count and digest returned by TargetSuite match the plan SwitchProof computed. It is not a server signature."
+        "text": "Verification receipt passed6 of 6 staged records verified · 0 exceptionsPack / batchsupport · SUP-001Mapping versionv2VerifiedtrueExceptions0Staged digest0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64This receipt is a browser-local consistency check: it confirms the validation passed and the staged count and digest returned by TargetSuite match the plan SwitchProof computed. It is not a server signature."
       }
     },
     {
       "name": "support: approve and finalise",
       "ok": true,
-      "ms": 898,
-      "detail": "MIGRATION COMPLETE · SYNTHETIC DEMO |  | 6 support desk records are live on TargetSuite (demo) |  | Finalised on TargetSuite (demo). The synthetic records are now live on TargetSuite."
+      "ms": 951,
+      "detail": "Migration complete · synthetic demo6 support desk records are live on TargetSuite (demo)Finalised on TargetSuite (demo). The synthetic records are now live on TargetSuite."
     },
     {
       "name": "support: cancel in notary consent dialog sends nothing",
       "ok": true,
-      "ms": 329,
+      "ms": 333,
       "detail": {
         "canceled": true,
         "requests": 0,
@@ -172,11 +172,11 @@
     {
       "name": "support: notarise receipt metadata and verify attestation in browser",
       "ok": true,
-      "ms": 1000,
+      "ms": 1021,
       "detail": {
         "status": "Notarised",
-        "keyId": "sp-DfB4YtI-SZTcOuV0611yrokAJsOni5VuBJ0WVpDHz18",
-        "issuedAt": "2026-12-31T16:11:34Z",
+        "keyId": "sp-BQQNYgGwyU9YkZAXv-jEW_StGejo6sBjC5YvDzHnHHU",
+        "issuedAt": "2027-01-02T18:16:01Z",
         "statementDigest": "230fe4a6f730d32a3a0b713dceed37206f2e3b68f9e2363620e24b8e5302c319",
         "nodeCheck": {
           "valid": true,
@@ -192,7 +192,7 @@
     {
       "name": "support: download proof report JSON",
       "ok": true,
-      "ms": 222,
+      "ms": 217,
       "detail": {
         "file": "switchproof-proof-support-SUP-001-d66d9e26.json",
         "finalisationReceipt": "d66d9e2693b0c5c9713878c3b7112683efad54e0c58cbd1db5f03a8569970b6b",
@@ -203,7 +203,7 @@
     {
       "name": "support: finalised status and screenshot",
       "ok": true,
-      "ms": 688,
+      "ms": 712,
       "detail": {
         "cardStatus": "Finalised",
         "screenshot": "product-support-final.png"
@@ -212,13 +212,13 @@
     {
       "name": "crm: select pack",
       "ok": true,
-      "ms": 16,
+      "ms": 8,
       "detail": "CRM"
     },
     {
       "name": "crm: read both desks",
       "ok": true,
-      "ms": 317,
+      "ms": 182,
       "detail": {
         "source": "SourceSuite · batch CRM-001",
         "rules": [
@@ -226,14 +226,14 @@
           "TargetSuite · CRM rules"
         ],
         "counts": [
-          "2\nowners",
-          "3\ncompanies",
-          "4\ncontacts",
-          "5\ndeals",
-          "Owners\n· 3 fields",
-          "Companies\n· 4 fields",
-          "Contacts\n· 5 fields",
-          "Deals\n· 8 fields"
+          "2 owners",
+          "3 companies",
+          "4 contacts",
+          "5 deals",
+          "Owners · 3 fields",
+          "Companies · 4 fields",
+          "Contacts · 5 fields",
+          "Deals · 8 fields"
         ],
         "rulesRead": true
       }
@@ -241,7 +241,7 @@
     {
       "name": "crm: map free-text value and confirm",
       "ok": true,
-      "ms": 18,
+      "ms": 14,
       "detail": {
         "selected": "negotiation",
         "badge": "Mapping v2 confirmed"
@@ -250,51 +250,51 @@
     {
       "name": "crm: exclude D-04 with recorded reason",
       "ok": true,
-      "ms": 8,
+      "ms": 9,
       "detail": "Source value not accepted by destination rules - migrate after correction"
     },
     {
       "name": "crm: validation passes with named exclusions",
       "ok": true,
-      "ms": 5,
+      "ms": 2,
       "detail": {
         "metrics": [
-          "TARGET RECORDS | 13 | after exclusions",
-          "RECORDS VERIFIED | 13 | of 13 included",
-          "OPEN ISSUES | 0 | on 0 records",
-          "EXCLUDED | 1 | with recorded reasons"
+          "Target records13after exclusions",
+          "Records verified13of 13 included",
+          "Open issues0on 0 records",
+          "Excluded1with recorded reasons"
         ],
         "excluded": [
-          "deals:D-04Orphan account deal |  | Source value not accepted by destination rules - migrate after correction |  | Restore"
+          "deals:D-04Orphan account dealSource value not accepted by destination rules - migrate after correctionRestore"
         ],
-        "verifiedCallout": "All 13 included records pass TargetSuite’s rules.\n\nNo open exceptions. You can stage this plan on TargetSuite in step 4. Excluded records stay behind in the source."
+        "verifiedCallout": "All 13 included records pass TargetSuite’s rules.No open exceptions. You can stage this plan on TargetSuite in step 4. Excluded records stay behind in the source."
       }
     },
     {
       "name": "crm: stage with TargetSuite own-window confirmation",
       "ok": true,
-      "ms": 905,
-      "detail": "Staged on TargetSuite (demo) |  | Staged on TargetSuite (demo). Not live yet. |  | RECORDS STAGED | 13 | MAPPING VERSION | v2 | IDEMPOTENT REPLAY | No — first write | BATCH DIGEST | 64498b234532ea7b16ce134ecd046c73b41bc7ed899d826d2e44489dc2fe7bbd | IDEMPOTENCY KEY | stage:CRM-001:v2:64498b234532ea7b16ce134ecd046c73b41bc7ed899d826d2e44489dc2fe7bbd |  | Staged records are not live. They become live only after verification, your approval and a separate finalisation confirmed in TargetSuite’s window"
+      "ms": 903,
+      "detail": "Staged on TargetSuite (demo)Staged on TargetSuite (demo). Not live yet.Records staged13Mapping versionv2Idempotent replayNo — first writeBatch digest64498b234532ea7b16ce134ecd046c73b41bc7ed899d826d2e44489dc2fe7bbdIdempotency keystage:CRM-001:v2:64498b234532ea7b16ce134ecd046c73b41bc7ed899d826d2e44489dc2fe7bbdStaged records are not live. They become live only after verification, your approval and a separate finalisation confirmed in TargetSuite’s window."
     },
     {
       "name": "crm: verification receipt matches staged digest",
       "ok": true,
-      "ms": 1,
+      "ms": 6,
       "detail": {
         "badge": "Awaiting your approval",
-        "text": "Verification receipt passed |  | 13 of 13 staged records verified · 0 exceptions |  | PACK / BATCH | crm · CRM-001 | MAPPING VERSION | v2 | VERIFIED | true | EXCEPTIONS | 0 | STAGED DIGEST | 64498b234532ea7b16ce134ecd046c73b41bc7ed899d826d2e44489dc2fe7bbd |  | This receipt is a browser-local consistency check: it confirms the validation passed and the staged count and digest returned by TargetSuite match the plan SwitchProof computed. It is not a server signature."
+        "text": "Verification receipt passed13 of 13 staged records verified · 0 exceptionsPack / batchcrm · CRM-001Mapping versionv2VerifiedtrueExceptions0Staged digest64498b234532ea7b16ce134ecd046c73b41bc7ed899d826d2e44489dc2fe7bbdThis receipt is a browser-local consistency check: it confirms the validation passed and the staged count and digest returned by TargetSuite match the plan SwitchProof computed. It is not a server signature."
       }
     },
     {
       "name": "crm: approve and finalise",
       "ok": true,
-      "ms": 940,
-      "detail": "MIGRATION COMPLETE · SYNTHETIC DEMO |  | 13 crm records are live on TargetSuite (demo) |  | Finalised on TargetSuite (demo). The synthetic records are now live on TargetSuite."
+      "ms": 934,
+      "detail": "Migration complete · synthetic demo13 crm records are live on TargetSuite (demo)Finalised on TargetSuite (demo). The synthetic records are now live on TargetSuite."
     },
     {
       "name": "crm: cancel in notary consent dialog sends nothing",
       "ok": true,
-      "ms": 341,
+      "ms": 344,
       "detail": {
         "canceled": true,
         "requests": 0,
@@ -304,11 +304,11 @@
     {
       "name": "crm: notarise receipt metadata and verify attestation in browser",
       "ok": true,
-      "ms": 1007,
+      "ms": 762,
       "detail": {
         "status": "Notarised",
-        "keyId": "sp-DfB4YtI-SZTcOuV0611yrokAJsOni5VuBJ0WVpDHz18",
-        "issuedAt": "2026-12-31T16:11:39Z",
+        "keyId": "sp-BQQNYgGwyU9YkZAXv-jEW_StGejo6sBjC5YvDzHnHHU",
+        "issuedAt": "2027-01-02T18:16:05Z",
         "statementDigest": "f15d633e5c8b7c8484a4d8554f8e0976014fc3964113095a400c8a3335de4b65",
         "nodeCheck": {
           "valid": true,
@@ -324,7 +324,7 @@
     {
       "name": "crm: download proof report JSON",
       "ok": true,
-      "ms": 222,
+      "ms": 216,
       "detail": {
         "file": "switchproof-proof-crm-CRM-001-19f44670.json",
         "finalisationReceipt": "19f44670b8827c3b6130699f0cffb1fa70bf345c7a585722a60f49a9cb47e7a9",
@@ -335,7 +335,7 @@
     {
       "name": "crm: finalised status and screenshot",
       "ok": true,
-      "ms": 663,
+      "ms": 695,
       "detail": {
         "cardStatus": "Finalised",
         "screenshot": "product-crm-final.png"
@@ -344,13 +344,13 @@
     {
       "name": "invoicing: select pack",
       "ok": true,
-      "ms": 32,
+      "ms": 8,
       "detail": "Invoicing"
     },
     {
       "name": "invoicing: read both desks",
       "ok": true,
-      "ms": 356,
+      "ms": 199,
       "detail": {
         "source": "SourceSuite · batch INV-001",
         "rules": [
@@ -358,14 +358,14 @@
           "TargetSuite · Invoicing rules"
         ],
         "counts": [
-          "3\ncustomers",
-          "3\ntaxCodes",
-          "4\ninvoices",
-          "5\ninvoiceLines",
-          "Customers\n· 3 fields",
-          "Tax codes\n· 4 fields",
-          "Invoices\n· 9 fields",
-          "Invoice lines\n· 7 fields"
+          "3 customers",
+          "3 taxCodes",
+          "4 invoices",
+          "5 invoiceLines",
+          "Customers · 3 fields",
+          "Tax codes · 4 fields",
+          "Invoices · 9 fields",
+          "Invoice lines · 7 fields"
         ],
         "rulesRead": true
       }
@@ -373,7 +373,7 @@
     {
       "name": "invoicing: map free-text value and confirm",
       "ok": true,
-      "ms": 28,
+      "ms": 20,
       "detail": {
         "selected": "sent",
         "badge": "Mapping v2 confirmed"
@@ -382,41 +382,41 @@
     {
       "name": "invoicing: exclude INV-1003 with recorded reason",
       "ok": true,
-      "ms": 19,
+      "ms": 15,
       "detail": "Invoice total does not match its lines and tax - migrate after correction"
     },
     {
       "name": "invoicing: exclude INV-1004 with recorded reason",
       "ok": true,
-      "ms": 15,
+      "ms": 14,
       "detail": "Duplicate value conflicts with destination uniqueness - migrate after cleanup"
     },
     {
       "name": "invoicing: validation passes with named exclusions",
       "ok": true,
-      "ms": 8,
+      "ms": 2,
       "detail": {
         "metrics": [
-          "TARGET RECORDS | 10 | after exclusions",
-          "RECORDS VERIFIED | 10 | of 10 included",
-          "OPEN ISSUES | 0 | on 0 records",
-          "EXCLUDED | 5 | with recorded reasons"
+          "Target records10after exclusions",
+          "Records verified10of 10 included",
+          "Open issues0on 0 records",
+          "Excluded5with recorded reasons"
         ],
         "excluded": [
-          "invoices:INV-1003INV-2026-003 |  | Invoice total does not match its lines and tax - migrate after correction |  | Restore",
-          "invoices:INV-1004INV-2026-002 |  | Duplicate value conflicts with destination uniqueness - migrate after cleanup |  | Restore",
-          "invoiceLines:IL-03IL-03 |  | Parent invoices INV-1003 was excluded |  | Automatic cascade",
-          "invoiceLines:IL-04IL-04 |  | Parent invoices INV-1004 was excluded |  | Automatic cascade",
-          "invoiceLines:IL-05IL-05 |  | Parent invoices INV-1004 was excluded |  | Automatic cascade"
+          "invoices:INV-1003INV-2026-003Invoice total does not match its lines and tax - migrate after correctionRestore",
+          "invoices:INV-1004INV-2026-002Duplicate value conflicts with destination uniqueness - migrate after cleanupRestore",
+          "invoiceLines:IL-03IL-03Parent invoices INV-1003 was excludedAutomatic cascade",
+          "invoiceLines:IL-04IL-04Parent invoices INV-1004 was excludedAutomatic cascade",
+          "invoiceLines:IL-05IL-05Parent invoices INV-1004 was excludedAutomatic cascade"
         ],
-        "verifiedCallout": "All 10 included records pass TargetSuite’s rules.\n\nNo open exceptions. You can stage this plan on TargetSuite in step 4. Excluded records stay behind in the source."
+        "verifiedCallout": "All 10 included records pass TargetSuite’s rules.No open exceptions. You can stage this plan on TargetSuite in step 4. Excluded records stay behind in the source."
       }
     },
     {
       "name": "invoicing: stage with TargetSuite own-window confirmation",
       "ok": true,
-      "ms": 926,
-      "detail": "Staged on TargetSuite (demo) |  | Staged on TargetSuite (demo). Not live yet. |  | RECORDS STAGED | 10 | MAPPING VERSION | v2 | IDEMPOTENT REPLAY | No — first write | BATCH DIGEST | f627a1aa3af4255effda5a479c78463379f3a51b582b17cbd56035a5c234f5fc | IDEMPOTENCY KEY | stage:INV-001:v2:f627a1aa3af4255effda5a479c78463379f3a51b582b17cbd56035a5c234f5fc |  | Staged records are not live. They become live only after verification, your approval and a separate finalisation confirmed in TargetSuite’s window"
+      "ms": 940,
+      "detail": "Staged on TargetSuite (demo)Staged on TargetSuite (demo). Not live yet.Records staged10Mapping versionv2Idempotent replayNo — first writeBatch digestf627a1aa3af4255effda5a479c78463379f3a51b582b17cbd56035a5c234f5fcIdempotency keystage:INV-001:v2:f627a1aa3af4255effda5a479c78463379f3a51b582b17cbd56035a5c234f5fcStaged records are not live. They become live only after verification, your approval and a separate finalisation confirmed in TargetSuite’s window."
     },
     {
       "name": "invoicing: verification receipt matches staged digest",
@@ -424,19 +424,19 @@
       "ms": 2,
       "detail": {
         "badge": "Awaiting your approval",
-        "text": "Verification receipt passed |  | 10 of 10 staged records verified · 0 exceptions |  | PACK / BATCH | invoicing · INV-001 | MAPPING VERSION | v2 | VERIFIED | true | EXCEPTIONS | 0 | STAGED DIGEST | f627a1aa3af4255effda5a479c78463379f3a51b582b17cbd56035a5c234f5fc |  | This receipt is a browser-local consistency check: it confirms the validation passed and the staged count and digest returned by TargetSuite match the plan SwitchProof computed. It is not a server signature."
+        "text": "Verification receipt passed10 of 10 staged records verified · 0 exceptionsPack / batchinvoicing · INV-001Mapping versionv2VerifiedtrueExceptions0Staged digestf627a1aa3af4255effda5a479c78463379f3a51b582b17cbd56035a5c234f5fcThis receipt is a browser-local consistency check: it confirms the validation passed and the staged count and digest returned by TargetSuite match the plan SwitchProof computed. It is not a server signature."
       }
     },
     {
       "name": "invoicing: approve and finalise",
       "ok": true,
-      "ms": 977,
-      "detail": "MIGRATION COMPLETE · SYNTHETIC DEMO |  | 10 invoicing records are live on TargetSuite (demo) |  | Finalised on TargetSuite (demo). The synthetic records are now live on TargetSuite."
+      "ms": 916,
+      "detail": "Migration complete · synthetic demo10 invoicing records are live on TargetSuite (demo)Finalised on TargetSuite (demo). The synthetic records are now live on TargetSuite."
     },
     {
       "name": "invoicing: cancel in notary consent dialog sends nothing",
       "ok": true,
-      "ms": 347,
+      "ms": 356,
       "detail": {
         "canceled": true,
         "requests": 0,
@@ -446,11 +446,11 @@
     {
       "name": "invoicing: notarise receipt metadata and verify attestation in browser",
       "ok": true,
-      "ms": 947,
+      "ms": 994,
       "detail": {
         "status": "Notarised",
-        "keyId": "sp-DfB4YtI-SZTcOuV0611yrokAJsOni5VuBJ0WVpDHz18",
-        "issuedAt": "2026-12-31T16:11:43Z",
+        "keyId": "sp-BQQNYgGwyU9YkZAXv-jEW_StGejo6sBjC5YvDzHnHHU",
+        "issuedAt": "2027-01-02T18:16:09Z",
         "statementDigest": "1dc4b6a79871ba2526499abccfed53e4e6e4277505c62cd56a67f3e34782eb29",
         "nodeCheck": {
           "valid": true,
@@ -466,7 +466,7 @@
     {
       "name": "invoicing: download proof report JSON",
       "ok": true,
-      "ms": 205,
+      "ms": 221,
       "detail": {
         "file": "switchproof-proof-invoicing-INV-001-73dd9f65.json",
         "finalisationReceipt": "73dd9f655e552751ba78bdd0465b36215c8e513a4df485e8753c80df2dc9019d",
@@ -477,7 +477,7 @@
     {
       "name": "invoicing: finalised status and screenshot",
       "ok": true,
-      "ms": 696,
+      "ms": 729,
       "detail": {
         "cardStatus": "Finalised",
         "screenshot": "product-invoicing-final.png"
@@ -486,13 +486,13 @@
     {
       "name": "projects: select pack",
       "ok": true,
-      "ms": 13,
+      "ms": 11,
       "detail": "Projects & tasks"
     },
     {
       "name": "projects: read both desks",
       "ok": true,
-      "ms": 324,
+      "ms": 185,
       "detail": {
         "source": "SourceSuite · batch PRJ-001",
         "rules": [
@@ -500,12 +500,12 @@
           "TargetSuite · Projects & tasks rules"
         ],
         "counts": [
-          "3\nassignees",
-          "2\nprojects",
-          "5\ntasks",
-          "Assignees\n· 3 fields",
-          "Projects\n· 5 fields",
-          "Tasks\n· 8 fields"
+          "3 assignees",
+          "2 projects",
+          "5 tasks",
+          "Assignees · 3 fields",
+          "Projects · 5 fields",
+          "Tasks · 8 fields"
         ],
         "rulesRead": true
       }
@@ -513,7 +513,7 @@
     {
       "name": "projects: map free-text value and confirm",
       "ok": true,
-      "ms": 20,
+      "ms": 19,
       "detail": {
         "selected": "blocked",
         "badge": "Mapping v2 confirmed"
@@ -522,58 +522,58 @@
     {
       "name": "projects: exclude PT-04 with recorded reason",
       "ok": true,
-      "ms": 16,
+      "ms": 12,
       "detail": "Referenced record missing from source export - migrate after restoring it"
     },
     {
       "name": "projects: exclude PT-05 with recorded reason",
       "ok": true,
-      "ms": 15,
+      "ms": 12,
       "detail": "Referenced record missing from source export - migrate after restoring it"
     },
     {
       "name": "projects: validation passes with named exclusions",
       "ok": true,
-      "ms": 4,
+      "ms": 3,
       "detail": {
         "metrics": [
-          "TARGET RECORDS | 8 | after exclusions",
-          "RECORDS VERIFIED | 8 | of 8 included",
-          "OPEN ISSUES | 0 | on 0 records",
-          "EXCLUDED | 2 | with recorded reasons"
+          "Target records8after exclusions",
+          "Records verified8of 8 included",
+          "Open issues0on 0 records",
+          "Excluded2with recorded reasons"
         ],
         "excluded": [
-          "tasks:PT-04Build welcome screens |  | Referenced record missing from source export - migrate after restoring it |  | Restore",
-          "tasks:PT-05Wire analytics events |  | Referenced record missing from source export - migrate after restoring it |  | Restore"
+          "tasks:PT-04Build welcome screensReferenced record missing from source export - migrate after restoring itRestore",
+          "tasks:PT-05Wire analytics eventsReferenced record missing from source export - migrate after restoring itRestore"
         ],
-        "verifiedCallout": "All 8 included records pass TargetSuite’s rules.\n\nNo open exceptions. You can stage this plan on TargetSuite in step 4. Excluded records stay behind in the source."
+        "verifiedCallout": "All 8 included records pass TargetSuite’s rules.No open exceptions. You can stage this plan on TargetSuite in step 4. Excluded records stay behind in the source."
       }
     },
     {
       "name": "projects: stage with TargetSuite own-window confirmation",
       "ok": true,
-      "ms": 917,
-      "detail": "Staged on TargetSuite (demo) |  | Staged on TargetSuite (demo). Not live yet. |  | RECORDS STAGED | 8 | MAPPING VERSION | v2 | IDEMPOTENT REPLAY | No — first write | BATCH DIGEST | 08ec174ba49591704ff7f46cbc76a497f7b7fe9838bc24ff606e763e1664945f | IDEMPOTENCY KEY | stage:PRJ-001:v2:08ec174ba49591704ff7f46cbc76a497f7b7fe9838bc24ff606e763e1664945f |  | Staged records are not live. They become live only after verification, your approval and a separate finalisation confirmed in TargetSuite’s window."
+      "ms": 912,
+      "detail": "Staged on TargetSuite (demo)Staged on TargetSuite (demo). Not live yet.Records staged8Mapping versionv2Idempotent replayNo — first writeBatch digest08ec174ba49591704ff7f46cbc76a497f7b7fe9838bc24ff606e763e1664945fIdempotency keystage:PRJ-001:v2:08ec174ba49591704ff7f46cbc76a497f7b7fe9838bc24ff606e763e1664945fStaged records are not live. They become live only after verification, your approval and a separate finalisation confirmed in TargetSuite’s window."
     },
     {
       "name": "projects: verification receipt matches staged digest",
       "ok": true,
-      "ms": 3,
+      "ms": 1,
       "detail": {
         "badge": "Awaiting your approval",
-        "text": "Verification receipt passed |  | 8 of 8 staged records verified · 0 exceptions |  | PACK / BATCH | projects · PRJ-001 | MAPPING VERSION | v2 | VERIFIED | true | EXCEPTIONS | 0 | STAGED DIGEST | 08ec174ba49591704ff7f46cbc76a497f7b7fe9838bc24ff606e763e1664945f |  | This receipt is a browser-local consistency check: it confirms the validation passed and the staged count and digest returned by TargetSuite match the plan SwitchProof computed. It is not a server signature."
+        "text": "Verification receipt passed8 of 8 staged records verified · 0 exceptionsPack / batchprojects · PRJ-001Mapping versionv2VerifiedtrueExceptions0Staged digest08ec174ba49591704ff7f46cbc76a497f7b7fe9838bc24ff606e763e1664945fThis receipt is a browser-local consistency check: it confirms the validation passed and the staged count and digest returned by TargetSuite match the plan SwitchProof computed. It is not a server signature."
       }
     },
     {
       "name": "projects: approve and finalise",
       "ok": true,
-      "ms": 936,
-      "detail": "MIGRATION COMPLETE · SYNTHETIC DEMO |  | 8 projects & tasks records are live on TargetSuite (demo) |  | Finalised on TargetSuite (demo). The synthetic records are now live on TargetSuite."
+      "ms": 933,
+      "detail": "Migration complete · synthetic demo8 projects & tasks records are live on TargetSuite (demo)Finalised on TargetSuite (demo). The synthetic records are now live on TargetSuite."
     },
     {
       "name": "projects: cancel in notary consent dialog sends nothing",
       "ok": true,
-      "ms": 326,
+      "ms": 340,
       "detail": {
         "canceled": true,
         "requests": 0,
@@ -583,11 +583,11 @@
     {
       "name": "projects: notarise receipt metadata and verify attestation in browser",
       "ok": true,
-      "ms": 961,
+      "ms": 987,
       "detail": {
         "status": "Notarised",
-        "keyId": "sp-DfB4YtI-SZTcOuV0611yrokAJsOni5VuBJ0WVpDHz18",
-        "issuedAt": "2026-12-31T16:11:48Z",
+        "keyId": "sp-BQQNYgGwyU9YkZAXv-jEW_StGejo6sBjC5YvDzHnHHU",
+        "issuedAt": "2027-01-02T18:16:14Z",
         "statementDigest": "fd9ba9e497319f9168732ca473d5ef2a9707dfbdc6f1acaabf00b3b0d5184a7f",
         "nodeCheck": {
           "valid": true,
@@ -603,7 +603,7 @@
     {
       "name": "projects: download proof report JSON",
       "ok": true,
-      "ms": 212,
+      "ms": 221,
       "detail": {
         "file": "switchproof-proof-projects-PRJ-001-5f32115c.json",
         "finalisationReceipt": "5f32115c99c2e7cfe3710166177cee3eaf52283e5a249d60067f541a78433fe1",
@@ -614,7 +614,7 @@
     {
       "name": "projects: finalised status and screenshot",
       "ok": true,
-      "ms": 671,
+      "ms": 744,
       "detail": {
         "cardStatus": "Finalised",
         "screenshot": "product-projects-final.png"
@@ -623,13 +623,13 @@
     {
       "name": "ecommerce: select pack",
       "ok": true,
-      "ms": 15,
+      "ms": 27,
       "detail": "E-commerce catalog"
     },
     {
       "name": "ecommerce: read both desks",
       "ok": true,
-      "ms": 323,
+      "ms": 194,
       "detail": {
         "source": "SourceSuite · batch ECM-001",
         "rules": [
@@ -637,16 +637,16 @@
           "TargetSuite · E-commerce catalog rules"
         ],
         "counts": [
-          "3\ncategories",
-          "4\nproducts",
-          "5\nvariants",
-          "4\norders",
-          "4\norderLines",
-          "Categories\n· 3 fields",
-          "Products\n· 5 fields",
-          "Variants\n· 5 fields",
-          "Orders\n· 6 fields",
-          "Order lines\n· 6 fields"
+          "3 categories",
+          "4 products",
+          "5 variants",
+          "4 orders",
+          "4 orderLines",
+          "Categories · 3 fields",
+          "Products · 5 fields",
+          "Variants · 5 fields",
+          "Orders · 6 fields",
+          "Order lines · 6 fields"
         ],
         "rulesRead": true
       }
@@ -663,19 +663,19 @@
     {
       "name": "ecommerce: exclude V-02 with recorded reason",
       "ok": true,
-      "ms": 20,
+      "ms": 17,
       "detail": "Duplicate value conflicts with destination uniqueness - migrate after cleanup"
     },
     {
       "name": "ecommerce: exclude V-05 with recorded reason",
       "ok": true,
-      "ms": 23,
+      "ms": 14,
       "detail": "Referenced record missing from source export - migrate after restoring it"
     },
     {
       "name": "ecommerce: exclude O-04 with recorded reason",
       "ok": true,
-      "ms": 20,
+      "ms": 9,
       "detail": "Order total does not match its lines - migrate after correction"
     },
     {
@@ -684,25 +684,25 @@
       "ms": 4,
       "detail": {
         "metrics": [
-          "TARGET RECORDS | 16 | after exclusions",
-          "RECORDS VERIFIED | 16 | of 16 included",
-          "OPEN ISSUES | 0 | on 0 records",
-          "EXCLUDED | 4 | with recorded reasons"
+          "Target records16after exclusions",
+          "Records verified16of 16 included",
+          "Open issues0on 0 records",
+          "Excluded4with recorded reasons"
         ],
         "excluded": [
-          "variants:V-02V-02 |  | Duplicate value conflicts with destination uniqueness - migrate after cleanup |  | Restore",
-          "variants:V-05V-05 |  | Referenced record missing from source export - migrate after restoring it |  | Restore",
-          "orders:O-04WEB-1004 |  | Order total does not match its lines - migrate after correction |  | Restore",
-          "orderLines:OL-04OL-04 |  | Parent orders O-04 was excluded |  | Automatic cascade"
+          "variants:V-02V-02Duplicate value conflicts with destination uniqueness - migrate after cleanupRestore",
+          "variants:V-05V-05Referenced record missing from source export - migrate after restoring itRestore",
+          "orders:O-04WEB-1004Order total does not match its lines - migrate after correctionRestore",
+          "orderLines:OL-04OL-04Parent orders O-04 was excludedAutomatic cascade"
         ],
-        "verifiedCallout": "All 16 included records pass TargetSuite’s rules.\n\nNo open exceptions. You can stage this plan on TargetSuite in step 4. Excluded records stay behind in the source."
+        "verifiedCallout": "All 16 included records pass TargetSuite’s rules.No open exceptions. You can stage this plan on TargetSuite in step 4. Excluded records stay behind in the source."
       }
     },
     {
       "name": "ecommerce: stage with TargetSuite own-window confirmation",
       "ok": true,
-      "ms": 951,
-      "detail": "Staged on TargetSuite (demo) |  | Staged on TargetSuite (demo). Not live yet. |  | RECORDS STAGED | 16 | MAPPING VERSION | v2 | IDEMPOTENT REPLAY | No — first write | BATCH DIGEST | df141cf656ecec414e49bf34283a88c01558285ebcc7b9e04744b35ea5aca730 | IDEMPOTENCY KEY | stage:ECM-001:v2:df141cf656ecec414e49bf34283a88c01558285ebcc7b9e04744b35ea5aca730 |  | Staged records are not live. They become live only after verification, your approval and a separate finalisation confirmed in TargetSuite’s window"
+      "ms": 913,
+      "detail": "Staged on TargetSuite (demo)Staged on TargetSuite (demo). Not live yet.Records staged16Mapping versionv2Idempotent replayNo — first writeBatch digestdf141cf656ecec414e49bf34283a88c01558285ebcc7b9e04744b35ea5aca730Idempotency keystage:ECM-001:v2:df141cf656ecec414e49bf34283a88c01558285ebcc7b9e04744b35ea5aca730Staged records are not live. They become live only after verification, your approval and a separate finalisation confirmed in TargetSuite’s window."
     },
     {
       "name": "ecommerce: verification receipt matches staged digest",
@@ -710,19 +710,19 @@
       "ms": 3,
       "detail": {
         "badge": "Awaiting your approval",
-        "text": "Verification receipt passed |  | 16 of 16 staged records verified · 0 exceptions |  | PACK / BATCH | ecommerce · ECM-001 | MAPPING VERSION | v2 | VERIFIED | true | EXCEPTIONS | 0 | STAGED DIGEST | df141cf656ecec414e49bf34283a88c01558285ebcc7b9e04744b35ea5aca730 |  | This receipt is a browser-local consistency check: it confirms the validation passed and the staged count and digest returned by TargetSuite match the plan SwitchProof computed. It is not a server signature."
+        "text": "Verification receipt passed16 of 16 staged records verified · 0 exceptionsPack / batchecommerce · ECM-001Mapping versionv2VerifiedtrueExceptions0Staged digestdf141cf656ecec414e49bf34283a88c01558285ebcc7b9e04744b35ea5aca730This receipt is a browser-local consistency check: it confirms the validation passed and the staged count and digest returned by TargetSuite match the plan SwitchProof computed. It is not a server signature."
       }
     },
     {
       "name": "ecommerce: approve and finalise",
       "ok": true,
-      "ms": 946,
-      "detail": "MIGRATION COMPLETE · SYNTHETIC DEMO |  | 16 e-commerce catalog records are live on TargetSuite (demo) |  | Finalised on TargetSuite (demo). The synthetic records are now live on TargetSuite."
+      "ms": 932,
+      "detail": "Migration complete · synthetic demo16 e-commerce catalog records are live on TargetSuite (demo)Finalised on TargetSuite (demo). The synthetic records are now live on TargetSuite."
     },
     {
       "name": "ecommerce: cancel in notary consent dialog sends nothing",
       "ok": true,
-      "ms": 342,
+      "ms": 336,
       "detail": {
         "canceled": true,
         "requests": 0,
@@ -732,11 +732,11 @@
     {
       "name": "ecommerce: notarise receipt metadata and verify attestation in browser",
       "ok": true,
-      "ms": 966,
+      "ms": 980,
       "detail": {
         "status": "Notarised",
-        "keyId": "sp-DfB4YtI-SZTcOuV0611yrokAJsOni5VuBJ0WVpDHz18",
-        "issuedAt": "2026-12-31T16:11:52Z",
+        "keyId": "sp-BQQNYgGwyU9YkZAXv-jEW_StGejo6sBjC5YvDzHnHHU",
+        "issuedAt": "2027-01-02T18:16:18Z",
         "statementDigest": "adc235e086ae8dd62a4d016f4d82a7fe0b14582b8edaf5529889f15e6d2abcd4",
         "nodeCheck": {
           "valid": true,
@@ -752,7 +752,7 @@
     {
       "name": "ecommerce: download proof report JSON",
       "ok": true,
-      "ms": 218,
+      "ms": 221,
       "detail": {
         "file": "switchproof-proof-ecommerce-ECM-001-47a5ca8d.json",
         "finalisationReceipt": "47a5ca8d99b3706f956779135e26e2dcd84ad53debd82a639ae677e2d6389809",
@@ -763,7 +763,7 @@
     {
       "name": "ecommerce: finalised status and screenshot",
       "ok": true,
-      "ms": 636,
+      "ms": 710,
       "detail": {
         "cardStatus": "Finalised",
         "screenshot": "product-ecommerce-final.png"
@@ -772,7 +772,7 @@
     {
       "name": "final: all five packs finalised and activity log recorded",
       "ok": true,
-      "ms": 1812,
+      "ms": 616,
       "detail": {
         "support": true,
         "crm": true,
@@ -792,47 +792,47 @@
     {
       "packId": "support",
       "name": "Support desk",
-      "startedAt": "2026-12-31T16:11:31.482Z",
+      "startedAt": "2027-01-02T18:15:58.096Z",
       "popups": [],
-      "stageReceipt": "Staged on TargetSuite (demo)\n\nStaged on TargetSuite (demo). Not live yet.\n\nRECORDS STAGED\n6\nMAPPING VERSION\nv2\nIDEMPOTENT REPLAY\nNo — first write\nBATCH DIGEST\n0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64\nIDEMPOTENCY KEY\nstage:SUP-001:v2:0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64\n\nStaged records are not live. They become live only after verification, your approval and a separate finalisation confirmed in TargetSuite’s window.",
-      "banner": "MIGRATION COMPLETE · SYNTHETIC DEMO\n\n6 support desk records are live on TargetSuite (demo)\n\nFinalised on TargetSuite (demo). The synthetic records are now live on TargetSuite.",
-      "finishedAt": "2026-12-31T16:11:36.706Z"
+      "stageReceipt": "Staged on TargetSuite (demo)Staged on TargetSuite (demo). Not live yet.Records staged6Mapping versionv2Idempotent replayNo — first writeBatch digest0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64Idempotency keystage:SUP-001:v2:0117493a010b18e2207486d1834f1cde6c8c30cc7127ec60b2d7f88564088e64Staged records are not live. They become live only after verification, your approval and a separate finalisation confirmed in TargetSuite’s window.",
+      "banner": "Migration complete · synthetic demo6 support desk records are live on TargetSuite (demo)Finalised on TargetSuite (demo). The synthetic records are now live on TargetSuite.",
+      "finishedAt": "2027-01-02T18:16:03.405Z"
     },
     {
       "packId": "crm",
       "name": "CRM",
-      "startedAt": "2026-12-31T16:11:36.706Z",
+      "startedAt": "2027-01-02T18:16:03.405Z",
       "popups": [],
-      "stageReceipt": "Staged on TargetSuite (demo)\n\nStaged on TargetSuite (demo). Not live yet.\n\nRECORDS STAGED\n13\nMAPPING VERSION\nv2\nIDEMPOTENT REPLAY\nNo — first write\nBATCH DIGEST\n64498b234532ea7b16ce134ecd046c73b41bc7ed899d826d2e44489dc2fe7bbd\nIDEMPOTENCY KEY\nstage:CRM-001:v2:64498b234532ea7b16ce134ecd046c73b41bc7ed899d826d2e44489dc2fe7bbd\n\nStaged records are not live. They become live only after verification, your approval and a separate finalisation confirmed in TargetSuite’s window.",
-      "banner": "MIGRATION COMPLETE · SYNTHETIC DEMO\n\n13 crm records are live on TargetSuite (demo)\n\nFinalised on TargetSuite (demo). The synthetic records are now live on TargetSuite.",
-      "finishedAt": "2026-12-31T16:11:41.149Z"
+      "stageReceipt": "Staged on TargetSuite (demo)Staged on TargetSuite (demo). Not live yet.Records staged13Mapping versionv2Idempotent replayNo — first writeBatch digest64498b234532ea7b16ce134ecd046c73b41bc7ed899d826d2e44489dc2fe7bbdIdempotency keystage:CRM-001:v2:64498b234532ea7b16ce134ecd046c73b41bc7ed899d826d2e44489dc2fe7bbdStaged records are not live. They become live only after verification, your approval and a separate finalisation confirmed in TargetSuite’s window.",
+      "banner": "Migration complete · synthetic demo13 crm records are live on TargetSuite (demo)Finalised on TargetSuite (demo). The synthetic records are now live on TargetSuite.",
+      "finishedAt": "2027-01-02T18:16:07.480Z"
     },
     {
       "packId": "invoicing",
       "name": "Invoicing",
-      "startedAt": "2026-12-31T16:11:41.149Z",
+      "startedAt": "2027-01-02T18:16:07.480Z",
       "popups": [],
-      "stageReceipt": "Staged on TargetSuite (demo)\n\nStaged on TargetSuite (demo). Not live yet.\n\nRECORDS STAGED\n10\nMAPPING VERSION\nv2\nIDEMPOTENT REPLAY\nNo — first write\nBATCH DIGEST\nf627a1aa3af4255effda5a479c78463379f3a51b582b17cbd56035a5c234f5fc\nIDEMPOTENCY KEY\nstage:INV-001:v2:f627a1aa3af4255effda5a479c78463379f3a51b582b17cbd56035a5c234f5fc\n\nStaged records are not live. They become live only after verification, your approval and a separate finalisation confirmed in TargetSuite’s window.",
-      "banner": "MIGRATION COMPLETE · SYNTHETIC DEMO\n\n10 invoicing records are live on TargetSuite (demo)\n\nFinalised on TargetSuite (demo). The synthetic records are now live on TargetSuite.",
-      "finishedAt": "2026-12-31T16:11:45.708Z"
+      "stageReceipt": "Staged on TargetSuite (demo)Staged on TargetSuite (demo). Not live yet.Records staged10Mapping versionv2Idempotent replayNo — first writeBatch digestf627a1aa3af4255effda5a479c78463379f3a51b582b17cbd56035a5c234f5fcIdempotency keystage:INV-001:v2:f627a1aa3af4255effda5a479c78463379f3a51b582b17cbd56035a5c234f5fcStaged records are not live. They become live only after verification, your approval and a separate finalisation confirmed in TargetSuite’s window.",
+      "banner": "Migration complete · synthetic demo10 invoicing records are live on TargetSuite (demo)Finalised on TargetSuite (demo). The synthetic records are now live on TargetSuite.",
+      "finishedAt": "2027-01-02T18:16:11.896Z"
     },
     {
       "packId": "projects",
       "name": "Projects & tasks",
-      "startedAt": "2026-12-31T16:11:45.708Z",
+      "startedAt": "2027-01-02T18:16:11.896Z",
       "popups": [],
-      "stageReceipt": "Staged on TargetSuite (demo)\n\nStaged on TargetSuite (demo). Not live yet.\n\nRECORDS STAGED\n8\nMAPPING VERSION\nv2\nIDEMPOTENT REPLAY\nNo — first write\nBATCH DIGEST\n08ec174ba49591704ff7f46cbc76a497f7b7fe9838bc24ff606e763e1664945f\nIDEMPOTENCY KEY\nstage:PRJ-001:v2:08ec174ba49591704ff7f46cbc76a497f7b7fe9838bc24ff606e763e1664945f\n\nStaged records are not live. They become live only after verification, your approval and a separate finalisation confirmed in TargetSuite’s window.",
-      "banner": "MIGRATION COMPLETE · SYNTHETIC DEMO\n\n8 projects & tasks records are live on TargetSuite (demo)\n\nFinalised on TargetSuite (demo). The synthetic records are now live on TargetSuite.",
-      "finishedAt": "2026-12-31T16:11:50.126Z"
+      "stageReceipt": "Staged on TargetSuite (demo)Staged on TargetSuite (demo). Not live yet.Records staged8Mapping versionv2Idempotent replayNo — first writeBatch digest08ec174ba49591704ff7f46cbc76a497f7b7fe9838bc24ff606e763e1664945fIdempotency keystage:PRJ-001:v2:08ec174ba49591704ff7f46cbc76a497f7b7fe9838bc24ff606e763e1664945fStaged records are not live. They become live only after verification, your approval and a separate finalisation confirmed in TargetSuite’s window.",
+      "banner": "Migration complete · synthetic demo8 projects & tasks records are live on TargetSuite (demo)Finalised on TargetSuite (demo). The synthetic records are now live on TargetSuite.",
+      "finishedAt": "2027-01-02T18:16:16.279Z"
     },
     {
       "packId": "ecommerce",
       "name": "E-commerce catalog",
-      "startedAt": "2026-12-31T16:11:50.126Z",
+      "startedAt": "2027-01-02T18:16:16.279Z",
       "popups": [],
-      "stageReceipt": "Staged on TargetSuite (demo)\n\nStaged on TargetSuite (demo). Not live yet.\n\nRECORDS STAGED\n16\nMAPPING VERSION\nv2\nIDEMPOTENT REPLAY\nNo — first write\nBATCH DIGEST\ndf141cf656ecec414e49bf34283a88c01558285ebcc7b9e04744b35ea5aca730\nIDEMPOTENCY KEY\nstage:ECM-001:v2:df141cf656ecec414e49bf34283a88c01558285ebcc7b9e04744b35ea5aca730\n\nStaged records are not live. They become live only after verification, your approval and a separate finalisation confirmed in TargetSuite’s window.",
-      "banner": "MIGRATION COMPLETE · SYNTHETIC DEMO\n\n16 e-commerce catalog records are live on TargetSuite (demo)\n\nFinalised on TargetSuite (demo). The synthetic records are now live on TargetSuite.",
-      "finishedAt": "2026-12-31T16:11:54.610Z"
+      "stageReceipt": "Staged on TargetSuite (demo)Staged on TargetSuite (demo). Not live yet.Records staged16Mapping versionv2Idempotent replayNo — first writeBatch digestdf141cf656ecec414e49bf34283a88c01558285ebcc7b9e04744b35ea5aca730Idempotency keystage:ECM-001:v2:df141cf656ecec414e49bf34283a88c01558285ebcc7b9e04744b35ea5aca730Staged records are not live. They become live only after verification, your approval and a separate finalisation confirmed in TargetSuite’s window.",
+      "banner": "Migration complete · synthetic demo16 e-commerce catalog records are live on TargetSuite (demo)Finalised on TargetSuite (demo). The synthetic records are now live on TargetSuite.",
+      "finishedAt": "2027-01-02T18:16:20.656Z"
     }
   ],
   "popupObservations": [
@@ -956,7 +956,7 @@
         "tickets:T-1003"
       ],
       "notarised": true,
-      "notaryKeyId": "sp-DfB4YtI-SZTcOuV0611yrokAJsOni5VuBJ0WVpDHz18"
+      "notaryKeyId": "sp-BQQNYgGwyU9YkZAXv-jEW_StGejo6sBjC5YvDzHnHHU"
     },
     {
       "pack": "crm",
@@ -966,7 +966,7 @@
         "deals:D-04"
       ],
       "notarised": true,
-      "notaryKeyId": "sp-DfB4YtI-SZTcOuV0611yrokAJsOni5VuBJ0WVpDHz18"
+      "notaryKeyId": "sp-BQQNYgGwyU9YkZAXv-jEW_StGejo6sBjC5YvDzHnHHU"
     },
     {
       "pack": "invoicing",
@@ -980,7 +980,7 @@
         "invoiceLines:IL-05"
       ],
       "notarised": true,
-      "notaryKeyId": "sp-DfB4YtI-SZTcOuV0611yrokAJsOni5VuBJ0WVpDHz18"
+      "notaryKeyId": "sp-BQQNYgGwyU9YkZAXv-jEW_StGejo6sBjC5YvDzHnHHU"
     },
     {
       "pack": "projects",
@@ -991,7 +991,7 @@
         "tasks:PT-05"
       ],
       "notarised": true,
-      "notaryKeyId": "sp-DfB4YtI-SZTcOuV0611yrokAJsOni5VuBJ0WVpDHz18"
+      "notaryKeyId": "sp-BQQNYgGwyU9YkZAXv-jEW_StGejo6sBjC5YvDzHnHHU"
     },
     {
       "pack": "ecommerce",
@@ -1004,7 +1004,7 @@
         "orderLines:OL-04"
       ],
       "notarised": true,
-      "notaryKeyId": "sp-DfB4YtI-SZTcOuV0611yrokAJsOni5VuBJ0WVpDHz18"
+      "notaryKeyId": "sp-BQQNYgGwyU9YkZAXv-jEW_StGejo6sBjC5YvDzHnHHU"
     }
   ],
   "notaryRequests": [
@@ -1022,9 +1022,9 @@
   "consoleErrors": [],
   "browserVersion": "Chrome/159.0.8154.113",
   "logSummary": {
-    "count": 37,
+    "count": 46,
     "byOutcome": {
-      "ok": 30,
+      "ok": 39,
       "cancelled": 6,
       "refused": 1
     },
@@ -1032,12 +1032,13 @@
       "describe_source",
       "export_batch",
       "get_import_rules",
+      "website_exclude_record",
       "stage_import",
       "finalise_import",
       "POST /api/notarise"
     ]
   },
-  "finishedAt": "2026-12-31T16:11:56.423Z",
+  "finishedAt": "2027-01-02T18:16:21.273Z",
   "failures": 0,
   "ok": true
 }
