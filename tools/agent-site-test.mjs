@@ -126,7 +126,7 @@ class Cdp {
     return new Cdp(ws);
   }
 
-  send(method, params = {}, timeoutMs = 20000) {
+  send(method, params = {}, timeoutMs = 120000) {
     const id = ++this.nextId;
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
